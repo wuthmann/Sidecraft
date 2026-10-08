@@ -1,9 +1,13 @@
 #include "headers/GameScene.h"
+
+#include <cmath>
 #include <raylib.h>
 
 // Start scene at 0 seconds
-GameScene::GameScene()
-    : elapsed(0.0f) {
+GameScene::GameScene(){
+
+    elapsed = 0;
+
 }
 
 GameScene::~GameScene() = default;
@@ -13,20 +17,28 @@ bool GameScene::Initialize() {
     SetExitKey(KEY_NULL);
 
     elapsed = 0.0f;
+    
+    camera.Initialize(Vector2(0.f, 0.f)); //0,0 for now
+
     return true;
 }
 
 void GameScene::Update(float dt) {
     elapsed += dt;
+    camera.Update(dt);
 }
 
 void GameScene::Draw() {
     BeginDrawing();
-    // Black background
-    ClearBackground(BLACK);
-    // Temporary text for testing
-    DrawText("Game Scene", 200, 120, 40, RAYWHITE);
-    DrawText("Press ESC to return to Menu", 140, 220, 20, LIGHTGRAY);
+    ClearBackground(SKYBLUE);
+    camera.BeginMode();
+
+    for (int i = -10; i <= 10; i++) {
+        DrawRectangle(i * 80, 0, 50, 50, BLACK);
+    }
+
+
+    camera.EndMode();
     EndDrawing();
 }
 

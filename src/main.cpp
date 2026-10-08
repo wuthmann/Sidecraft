@@ -1,5 +1,9 @@
 #include <raylib.h>
+#include <iostream>
 #include "headers/SceneManager.h"
+
+const int WINDOW_WIDTH = 1920;
+const int WINDOW_HEIGHT = 1080;
 
 int main(void)
 {
@@ -8,12 +12,13 @@ int main(void)
     int monitorWidth = GetMonitorWidth(monitor);
     int monitorHeight = GetMonitorHeight(monitor);
 
-    // Run at 60fps
-    SetTargetFPS(60);
+    std::cout << "MONITOR:" << monitor << " " << monitorWidth << " " << monitorHeight << std::endl;
 
 	// Create game scene manager, if it fails to initialize exit the program
+    //TODO Colin double check if you get the "GLFW : failed to find selected monitor" error
+
     SceneManager manager;
-    if (!manager.Initialize("Sidecraft", monitorWidth, monitorHeight)) {
+    if (!manager.Initialize("Sidecraft", WINDOW_WIDTH, WINDOW_HEIGHT)) {
         return -1;
     }
 

@@ -19,14 +19,18 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\headers\Block.h" />
+    <ClInclude Include="src\headers\GameCamera.h" />
     <ClInclude Include="src\headers\GameScene.h" />
     <ClInclude Include="src\headers\Scene.h" />
     <ClInclude Include="src\headers\SceneManager.h" />
     <ClInclude Include="src\headers\StartMenuScene.h" />
     <ClInclude Include="src\headers\Timer.h" />
     <ClInclude Include="src\headers\Window.h" />
+    <ClInclude Include="src\headers\World.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\GameCamera.cpp" />
     <ClCompile Include="src\GameScene.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Scene.cpp" />
@@ -34,6 +38,7 @@
     <ClCompile Include="src\StartMenuScene.cpp" />
     <ClCompile Include="src\Timer.cpp" />
     <ClCompile Include="src\Window.cpp" />
+    <ClCompile Include="src\World.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
