@@ -1,4 +1,4 @@
-#include "GameScene.h"
+#include "headers/GameScene.h"
 #include <raylib.h>
 
 // Start scene at 0 seconds

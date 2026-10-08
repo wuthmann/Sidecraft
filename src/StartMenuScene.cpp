@@ -1,4 +1,4 @@
-#include "StartMenuScene.h"
+#include "headers/StartMenuScene.h"
 #include <raylib.h>
 
 StartMenuScene::StartMenuScene() = default;

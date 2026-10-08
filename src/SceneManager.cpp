@@ -1,9 +1,9 @@
-#include "SceneManager.h"
-#include "Scene.h"
-#include "Timer.h"
-#include "Window.h"
-#include "StartMenuScene.h"
-#include "GameScene.h"
+#include "headers/SceneManager.h"
+#include "headers/Scene.h"
+#include "headers/Timer.h"
+#include "headers/Window.h"
+#include "headers/StartMenuScene.h"
+#include "headers/GameScene.h"
 
 #include <raylib.h>
 

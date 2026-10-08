@@ -1,4 +1,4 @@
-#include "Window.h"
+#include "headers/Window.h"
 #include <raylib.h>
 
 // Default constructor, windowed at 800x450

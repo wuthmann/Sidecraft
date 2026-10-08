@@ -1,5 +1,5 @@
 #include <raylib.h>
-#include "SceneManager.h"
+#include "headers/SceneManager.h"
 
 int main(void)
 {

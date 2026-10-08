@@ -1,4 +1,4 @@
-#include "Scene.h"
+#include "headers/Scene.h"
 
 // Default to no scene
 Scene::Scene()
