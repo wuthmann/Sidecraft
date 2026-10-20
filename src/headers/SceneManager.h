@@ -2,7 +2,7 @@
 
 #include <string>
 
-// MUST ADD NEW SCENES HERE
+// *** MUST ADD NEW SCENES HERE ***
 enum class SCENE_NUMBER : int {
     None = -1,
     StartMenu = 0,

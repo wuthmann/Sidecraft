@@ -99,7 +99,7 @@ bool SceneManager::BuildNewScene(SCENE_NUMBER scene_) {
     }
 
     // Make scene based on enum
-	// MUST ADD NEW SCENES HERE
+	// *** MUST ADD NEW SCENES HERE ***
     switch (scene_) {
     case SCENE_NUMBER::StartMenu:
         currentScene = new StartMenuScene();

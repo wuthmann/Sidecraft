@@ -7,13 +7,13 @@ public:
     Scene();
     virtual ~Scene();
 
-    // Called when scene is created, if it fails return false
+    // Called when scene is created, if it fails return false, not implemented yet
     virtual bool Initialize() = 0;
 
-	// Update in seconds since last frame.  
+	// Update in seconds since last frame, not implemented yet 
     virtual void Update(float dt) = 0;
 
-    // Draw frame
+    // Draw frame, not implemented yet
     virtual void Draw() = 0;
 
     // Immediate input handling.
