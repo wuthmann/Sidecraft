@@ -5,8 +5,12 @@
 enum class BlockID : int {
 
 	Air = 0,
-	Grass = 1,
-
+	Dirt,		// 1
+	Stone,		// 2
+	Coal,		// 3
+	Iron,		// 4
+	Diamond,	// 5
+	Wood,		// 6
 	BLOCK_COUNT //will always be equal to the total number of blocks we have
 
 };
@@ -23,18 +27,19 @@ struct BlockInfo {
 
 };
 
-BlockInfo BLOCKS[] = {
+inline const BlockInfo BLOCKS[] = {
 	//NAME       COLOUR     REQPICK     COLLISION     CANBREAK     OREONBREAK
 	{  "Air",    BLANK,     false,      false       , false,      false}, //id == (0 = Air)
 	{  "Dirt",   GREEN,     false,      true        , true,       false}, //id == (1 = Dirt)
 	{  "Stone",  GRAY,      true,       true        , true,       false}, //id == (2 = Stone)
-	{  "Coal",   BLACK,     true,       true        , true,       true}, //id == (4 = Coal)
-	{  "Iron",   LIGHTGRAY, true,       true        , true,       true}, //id == (5 = Iron)
-	{  "Diamond",BLUE,      true,       true        , true,       true}, //id == (6 = Diamond)
-	{  "Wood",   BROWN,     false,      true        , true,       false}, //id == (7 = Wood)
+	{  "Coal",   BLACK,     true,       true        , true,       true},  //id == (3 = Coal)
+	{  "Iron",   LIGHTGRAY, true,       true        , true,       true},  //id == (4 = Iron)
+	{  "Diamond",BLUE,      true,       true        , true,       true},  //id == (5 = Diamond)
+	{  "Wood",   BROWN,     false,      true        , true,       false}, //id == (6 = Wood)
 };
 
-BlockInfo GetBlockInfo(BlockID _id) {
-	int id = (int)_id;
-	return BLOCKS[id];
+inline const BlockInfo& GetBlockInfo(BlockID id) {
+
+	return BLOCKS[(int)id];
+
 }

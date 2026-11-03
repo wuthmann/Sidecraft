@@ -17,8 +17,10 @@ bool GameScene::Initialize() {
     SetExitKey(KEY_NULL);
 
     elapsed = 0.0f;
-    
-    camera.Initialize(Vector2(0.f, 0.f)); //0,0 for now
+
+    world.GenerateWorld(GetRandomValue(0, 100)); //seed random for now
+
+    camera.Initialize(Vector2(WORLD_WIDTH * TILE_SIZE / 2.0, SURFACE_BASE * TILE_SIZE)); //0,0 for now
 
     return true;
 }
@@ -29,16 +31,17 @@ void GameScene::Update(float dt) {
 }
 
 void GameScene::Draw() {
+
     BeginDrawing();
     ClearBackground(SKYBLUE);
     camera.BeginMode();
 
-    for (int i = -10; i <= 10; i++) {
-        DrawRectangle(i * 80, 0, 50, 50, BLACK);
-    }
-
+    world.Render(camera);
 
     camera.EndMode();
+
+    DrawFPS(10, 10);
+
     EndDrawing();
 }
 

@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\headers\Block.h" />
+    <ClInclude Include="src\headers\FastNoiseLite.h" />
     <ClInclude Include="src\headers\GameCamera.h" />
     <ClInclude Include="src\headers\GameScene.h" />
     <ClInclude Include="src\headers\Health.h" />

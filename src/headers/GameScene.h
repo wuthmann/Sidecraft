@@ -2,6 +2,7 @@
 
 #include "Scene.h"
 #include "GameCamera.h"
+#include "World.h"
 
 class GameScene : public Scene {
 public:
@@ -14,8 +15,10 @@ public:
     void HandleInput() override;
 
 private:
+
     float elapsed;
     GameCamera camera;
-    //TODO world
+    World world;
+
     //TODO player
 };
