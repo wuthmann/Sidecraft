@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <vector>
 
 class Inventory{
@@ -16,6 +17,6 @@ public:
 private:
 	int maxItems;
 	//vector to store item IDs and their quantities
-	std::vector<int[2]> items;
+	std::vector<std::array<int, 2>> items;
 
 };

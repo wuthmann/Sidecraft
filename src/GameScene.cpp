@@ -55,23 +55,25 @@ void GameScene::HandleInput() {
 bool GameScene::DestroyTile(int x, int y) {
     //get the block id
 	BlockID id = world.GetTile(x, y);
-
-
-	//NEED TO CHECK IF BLOCK IS BREAKABLE/REQUIRES PICKAXE
-
-
+	//check if block can break
+    if (GetBlockInfo(id).canBreak == false) {
+        return false;
+    }
+	//check if block requires pickaxe and if player does not have one equipped
+    if (GetBlockInfo(id).requiresPickaxe && player.inv.ItemAtIndex(player.CurrentInventoryIndex) != 20) {
+        return false;
+	}
     //check if in inventory
 	int index = player.inv.FindItemSlot((int)id);
     //if not found, find first empty slot
     if (index == -1) { 
         index = player.inv.FirstEmptySlot();
 	}
-	//if still not found, inventory is full, return false
-    if (index == -1) {
-        return false;
+	//if inventory is not full add to inventory
+    if (index != -1) {
+        player.inv.AddItem((int)id, 1, index);
 	}
-	//add to inventory, change tile to air, return true
-	player.inv.AddItem((int)id, 1, index); //add to inventory
+	//change tile to air, return true
     world.SetTile(x, y, BlockID::Air);
     return true;
 }
@@ -86,11 +88,10 @@ bool GameScene::PlaceTile(int x, int y) {
     if (itemId < 1 || itemId >= (int)BlockID::BLOCK_COUNT) {
         return false;
 	}
-
-
-	//NEED TO CHECK IF BLOCK IS PLACEABLE
-    
-
+    //check if block is placable (isnt ore)
+    if (!GetBlockInfo((BlockID)itemId).isOre) {
+        return false;
+	}
 	//set the world title, remove from inventory, return true
 	world.SetTile(x, y, (BlockID)itemId);
 	player.inv.RemoveItem(1, player.CurrentInventoryIndex);

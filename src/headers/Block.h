@@ -23,12 +23,12 @@ struct BlockInfo {
 	bool requiresPickaxe;
 	bool collisionEnabled;
 	bool canBreak;		//cant break air? might remove
-	bool oreOnBreak;	//if true, will drop an ore when broken, will drop block if false
+	bool isOre;	//if true, will drop an ore when broken, will drop block if false
 
 };
 
 inline const BlockInfo BLOCKS[] = {
-	//NAME       COLOUR     REQPICK     COLLISION     CANBREAK     OREONBREAK
+	//NAME       COLOUR     REQPICK     COLLISION     CANBREAK    ISORE
 	{  "Air",    BLANK,     false,      false       , false,      false}, //id == (0 = Air)
 	{  "Dirt",   GREEN,     false,      true        , true,       false}, //id == (1 = Dirt)
 	{  "Stone",  GRAY,      true,       true        , true,       false}, //id == (2 = Stone)
@@ -37,6 +37,10 @@ inline const BlockInfo BLOCKS[] = {
 	{  "Diamond",BLUE,      true,       true        , true,       true},  //id == (5 = Diamond)
 	{  "Wood",   BROWN,     false,      true        , true,       false}, //id == (6 = Wood)
 };
+
+//ITEM IDs not stored in Block.h
+//-1 is nothing
+//20 is pickaxe
 
 inline const BlockInfo& GetBlockInfo(BlockID id) {
 

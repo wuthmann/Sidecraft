@@ -1,9 +1,15 @@
 #include "headers/Inventory.h"
 
-Inventory::Inventory(int maxItems_ = 10) {
+//ITEM IDs not stored in Block.h
+//-1 is nothing
+//20 is pickaxe
+
+//default constructor, sets size of inventory and initializes all slots to empty
+Inventory::Inventory(int maxItems_) {
 		maxItems = maxItems_;
 		//item id of -1 is nothing
-		items = std::vector<int[2]>(maxItems, { -1, 0 });
+		items = std::vector<std::array<int, 2>>(maxItems,std::array<int, 2>{ -1, 0 }
+		);
 };
 
 //adds the quantity of an item at index, true if successful, false if not
