@@ -26,5 +26,5 @@ private:
     World world;
     Player player;
 
-    //TODO player
+  
 };

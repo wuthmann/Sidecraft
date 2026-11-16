@@ -4,7 +4,7 @@
 #include "headers/Window.h"
 #include "headers/StartMenuScene.h"
 #include "headers/GameScene.h"
-
+#include "headers/Player.h"
 #include <raylib.h>
 
 // Default to not running, nullptrs, windowed, 60FPS
@@ -44,6 +44,8 @@ bool SceneManager::Initialize(const std::string &name_, int width_, int height_)
 	// If StartMenu scene is built successfully, set isRunning to true, return true
     isRunning = true;
     return true;
+
+    
 }
 
 void SceneManager::Run() {
