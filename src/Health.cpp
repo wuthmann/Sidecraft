@@ -8,7 +8,7 @@ Health::Health(int maxHealth) {
 
 void Health::TakeDamage(int amount) {
 	if (IsDead() || amount <= 0) return;
-
+	// checks if current health is less than or equal to 0, if so, sets current health to 0
 	m_currentHealth -= amount;
 	if (m_currentHealth < 0) {
 		m_currentHealth = 0;
@@ -18,7 +18,8 @@ void Health::TakeDamage(int amount) {
 void Health::Heal(int amount)
 {
 	if (IsDead() || amount <= 0.0f) return;
-
+	// checks if current health is greater than max health, if so, sets current health to max health
+	// as well as checks if current health is less than or equal to 0 when they try to heal, if so, sets current health to 0
 	m_currentHealth += amount;
 	if (m_currentHealth > m_maxHealth) {
 		m_currentHealth = m_maxHealth;
@@ -32,6 +33,7 @@ bool Health::IsDead() const
 
 int Health::GetCurrentHealth() const
 {
+	// returns the current health of the player used for UI and other things
 	return m_currentHealth;
 }
 

@@ -4,6 +4,8 @@
 #include "GameCamera.h"
 #include "World.h"
 #include "Player.h"
+#include "headers/PlayerUI.h"
+#include "headers/Health.h"
 
 class GameScene : public Scene {
 public:
@@ -26,5 +28,7 @@ private:
     World world;
     Player player;
 
+    Health playerHealth;
+    PlayerUI playerUI{ &playerHealth, 5 };
   
 };

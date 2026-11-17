@@ -52,6 +52,8 @@ void GameScene::Draw() {
 
     DrawFPS(10, 10);
 
+	playerUI.DrawUI(); 
+
     EndDrawing();
 }
 
