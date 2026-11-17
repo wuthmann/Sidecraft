@@ -20,16 +20,23 @@ bool GameScene::Initialize() {
 
     world.GenerateWorld(GetRandomValue(0, 100)); //seed random for now
 
+    world.LoadTextures();
+
     camera.Initialize(Vector2(WORLD_WIDTH * TILE_SIZE / 2.0, SURFACE_BASE * TILE_SIZE)); //0,0 for now
 
-	player.Initialize(Vector2(WORLD_WIDTH * TILE_SIZE / 2.0, SURFACE_BASE * TILE_SIZE), Vector2(50, 50), RED); //spawn player 
+	player.Initialize(Vector2(WORLD_WIDTH * TILE_SIZE / 2.0, (SURFACE_BASE * TILE_SIZE) - 128)); //spawn player 
+
     return true;
 }
 
 void GameScene::Update(float dt) {
+
     elapsed += dt;
+
+    player.Update(dt, world);  
+
+    camera.Follow(player.GetCenter());
     camera.Update(dt);
-    player.Update(dt);  
 }
 
 void GameScene::Draw() {
@@ -39,8 +46,7 @@ void GameScene::Draw() {
     camera.BeginMode();
 
     world.Render(camera);
-
-	DrawRectangle(player.playerPos.x, player.playerPos.y, player.playerSize.x, player.playerSize.y, player.playerColour);    
+    player.Render();
 
     camera.EndMode();
 

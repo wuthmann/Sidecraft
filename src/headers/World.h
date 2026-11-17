@@ -34,8 +34,15 @@ public:
     BlockID GetTile(int x, int y) const;
     void SetTile(int x, int y, BlockID id);
 
+    bool IsSolid(int x, int y) const;
+    bool CollidesWith(Rectangle area) const;
+
+    void LoadTextures();
+
 private:
 
     BlockID world[WORLD_TOTAL_BLOCKS];     // i = y * WORLD_WIDTH + x
+
+    Texture2D blockTextures[(int)BlockID::BLOCK_COUNT];
 
 };

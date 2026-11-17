@@ -24,15 +24,6 @@ void GameCamera::Initialize(Vector2 PlayerPosition)
 
 void GameCamera::Update(float dt) {
 	
-	//TODO: remove this as wont be needed after we have a player
-	float move = speed * dt / camera.zoom;
-
-	if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)) camera.target.x -= move;
-	if (IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) camera.target.x += move;
-	if (IsKeyDown(KEY_W) || IsKeyDown(KEY_UP)) camera.target.y -= move;
-	if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) camera.target.y += move;
-
-	//prob just keep this:
 	if (GetMouseWheelMove() != 0.0f){
 		Zoom();
 	}

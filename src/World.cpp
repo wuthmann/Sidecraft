@@ -118,7 +118,25 @@ void World::Render(GameCamera& camera) const
 			BlockID id = world[y * WORLD_WIDTH + x];
 			if (id == BlockID::Air) continue; //nothing to do for air
 
-			DrawRectangle(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, GetBlockInfo(id).colour);
+			//DrawRectangle(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, GetBlockInfo(id).colour);
+
+			Texture2D blockTexSheet = blockTextures[(int)id];
+
+			if (blockTexSheet.id == 0) {
+				//regular drawing rects
+				DrawRectangle(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE, GetBlockInfo(id).colour);
+			}
+
+			//old shader code... raylib can just use a rectangle!
+			int row = 0;
+			if (GetTile(x, y - 1) != BlockID::Air) row += 1; //above
+			if (GetTile(x, y + 1) != BlockID::Air) row += 2; //below
+			if (GetTile(x - 1, y) != BlockID::Air) row += 4; //left
+			if (GetTile(x + 1, y) != BlockID::Air) row += 8; //right
+			int variant = abs((x * 31) ^ (y * 37)) % 3; // XOR scrambles it better (we have 3 variants)
+			Rectangle tileRect((float)(variant * TILE_SIZE), (float)(row * TILE_SIZE), TILE_SIZE, TILE_SIZE); //which 16x16 square are we extracting from the sheet
+			Vector2 tilePos((float)(x * TILE_SIZE), (float)(y * TILE_SIZE));
+			DrawTextureRec(blockTexSheet, tileRect, tilePos, WHITE);
 		}
 	}
 	
@@ -145,4 +163,52 @@ void World::SetTile(int x, int y, BlockID id)
 
 	world[y * WORLD_WIDTH + x] = id;
 
+}
+
+bool World::IsSolid(int x, int y) const
+{
+	return GetBlockInfo(GetTile(x, y)).collisionEnabled;
+}
+
+bool World::CollidesWith(Rectangle rect) const
+{
+	//pixel pos div tile size gives tile pos
+	//check tile top left all the way to the bottom right of player
+
+	int left = (int)(rect.x / TILE_SIZE);
+	int right = (int)((rect.x + rect.width - 1) / TILE_SIZE);
+	int top = (int)(rect.y / TILE_SIZE);
+	int bottom = (int)((rect.y + rect.height - 1) / TILE_SIZE);
+
+	for (int y = top; y <= bottom; y++) {
+
+		for (int x = left; x <= right; x++) {
+
+			if (IsSolid(x, y)) {
+
+				return true;
+
+			}
+
+		}
+
+	}
+
+	return false;
+
+}
+
+void World::LoadTextures()
+{
+	//for all blocks try an load their texture!
+	for (int i = 0; i < (int)BlockID::BLOCK_COUNT; i++) {
+
+		const char* path = GetBlockInfo((BlockID)i).texturePath;
+
+		if (path != nullptr) {
+
+			blockTextures[i] = LoadTexture(path);
+
+		}
+	}
 }

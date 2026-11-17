@@ -2,20 +2,41 @@
 
 #include <raylib.h>
 #include "Inventory.h"
+#include "World.h"
 
 class Player {
-public:
-	float speed = 500.0f;
-	void Update(float dt);
-	void Initialize(Vector2 spawnpoint, Vector2 size, Color colour);
-	Vector2 playerPos;
-	Vector2 playerSize;
-	Color playerColour;
-	Inventory inv;
-	
-	int CurrentInventoryIndex = 0;
 
 private:
+
+	Rectangle rect = { 0, 0, 24, 48 }; //a rectangle holds a pos AND a size! 1.5tiles x 3 tiles
+
+	bool facingRight = true;
+	Color colour = RED;
+
+	float speed = 150.0f;
+	Vector2 vel = { 0, 0 };
+
+	float gravity = 2000.0f;
+	float jumpSpeed = 500.0f;
+	bool onGround = false;
+
+	Texture2D sprite = {};
+	int frameIndex = 0;
+	float animTimer = 0.0f;
+
+public:
+
+	void Initialize(Vector2 spawnPoint);
+	void Update(float dt, const World& world);
+	void Render() const;
+
+	Vector2 GetCenter() const;
+	Rectangle GetRect() const;
+
+	Inventory inv;
+	int CurrentInventoryIndex = 0;
+
+
 
 
 };
