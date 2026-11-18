@@ -28,6 +28,9 @@ public:
     World();
 
     void GenerateWorld(int seed);
+    void PlaceTrees();
+    int FindSurfaceY(int x) const;
+
     void Render(GameCamera& camera) const;
 
     bool IsOutSideBounds(int x, int y) const;

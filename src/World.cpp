@@ -1,6 +1,10 @@
 #include "headers/World.h"
 #include "headers/FastNoiseLite.h"
 
+#include <iostream>
+
+using namespace std;
+
 World::World()
 {
 
@@ -86,7 +90,76 @@ void World::GenerateWorld(int seed)
 		}
 	}
 
+	PlaceTrees();
+
 }
+
+void World::PlaceTrees() {
+	const int MIN_TRUNK_HEIGHT = 8;
+	const int MAX_TRUNK_HEIGHT = 10;
+	const int LEAF_RADIUS = 4;					// radius of the leaf circle in tiles
+	const int MIN_GAP = LEAF_RADIUS * 2 + 4;   // tiles between trees
+
+	// Skip the first and last few columns so leaf circles never reach outside the world.
+	for (int tileX = LEAF_RADIUS; tileX < WORLD_WIDTH - LEAF_RADIUS; tileX++) {
+
+		// 30% chance of a tree at this column.
+		if (rand() % 100 >= 30) {
+			//cout << "Supposed to spawn but chance killed it" << endl;
+			continue;
+		}
+
+		int surfaceY = FindSurfaceY(tileX);
+
+		// TRUNK 
+		int trunkHeight = MIN_TRUNK_HEIGHT + (rand() % (MAX_TRUNK_HEIGHT - MIN_TRUNK_HEIGHT + 1));
+		int trunkTopY = surfaceY - trunkHeight;
+
+		for (int ty = surfaceY - 1; ty >= trunkTopY; ty--) {
+			SetTile(tileX, ty, BlockID::Wood);
+		}
+
+
+		// LEAVES center one tile above the trunk top
+		int leafCenterY = trunkTopY - 1;
+
+		for (int dy = -LEAF_RADIUS; dy <= LEAF_RADIUS; dy++) {
+			for (int dx = -LEAF_RADIUS; dx <= LEAF_RADIUS; dx++) {
+
+				// Skip tiles outside the circle.
+				if (dx * dx + dy * dy > LEAF_RADIUS * LEAF_RADIUS) {
+					continue;
+				}
+
+				int lx = tileX + dx;
+				int ly = leafCenterY + dy;
+
+				if (GetTile(lx, ly) == BlockID::Air) {
+					SetTile(lx, ly, BlockID::Leaf);
+				}
+			}
+		}
+
+		// Space the trees properly -> two trees cant be too close to together
+		tileX += MIN_GAP;
+	}
+}
+
+
+int World::FindSurfaceY(int x) const {
+
+	// Scan downward from the top of the world (high tileY = sky in OpenGL y-up space)
+	// until we hit the first solid tile. Return that tile's Y coordinate
+	for (int y = 0; y < WORLD_HEIGHT; y++) {
+		if (GetTile(x, y) != BlockID::Air) {
+			return y;
+		}
+	}
+
+	// Fallback: the whole column is air, return the bottom of the world
+	return 0;
+}
+
 
 void World::Render(GameCamera& camera) const
 {

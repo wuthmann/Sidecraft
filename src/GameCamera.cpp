@@ -11,7 +11,6 @@ GameCamera::GameCamera()
 	speed = 500.f;
 	minZoom = 0.5f;
 	maxZoom = 3.5f;
-
 }
 
 void GameCamera::Initialize(Vector2 PlayerPosition)

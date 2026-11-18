@@ -5,12 +5,12 @@
 class GameCamera {
 
 public:
+
 	GameCamera();
 
 	void Initialize(Vector2 PlayerPosition);
 	void Update(float dt);
 	void Follow(Vector2 PlayerPosition);
-
 
 	void Zoom();
 	

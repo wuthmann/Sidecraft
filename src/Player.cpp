@@ -5,7 +5,7 @@
 void Player::Initialize(Vector2 spawnPoint) {
 	
 	rect.x = spawnPoint.x;
-	rect.y = spawnPoint.y;
+	rect.y = spawnPoint.y - rect.height;
 
 	sprite = LoadTexture("assets/player/Player_SpriteSheet.png");
 

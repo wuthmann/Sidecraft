@@ -19,12 +19,15 @@ bool GameScene::Initialize() {
     elapsed = 0.0f;
 
     world.GenerateWorld(GetRandomValue(0, 100)); //seed random for now
-
+    
     world.LoadTextures();
 
     camera.Initialize(Vector2(WORLD_WIDTH * TILE_SIZE / 2.0, SURFACE_BASE * TILE_SIZE)); //0,0 for now
 
-	player.Initialize(Vector2(WORLD_WIDTH * TILE_SIZE / 2.0, (SURFACE_BASE * TILE_SIZE) - 128)); //spawn player 
+    int spawnX = WORLD_WIDTH / 2;
+    int spawnY = world.FindSurfaceY(spawnX);
+
+	player.Initialize(Vector2(spawnX * TILE_SIZE, spawnY * TILE_SIZE - 64)); //spawn player 
 
     return true;
 }
