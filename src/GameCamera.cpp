@@ -62,4 +62,9 @@ Camera2D GameCamera::GetCamera() const
 	return camera;
 }
 
+float GameCamera::GetZoom() const
+{
+	return camera.zoom;
+}
+
 ///camera.zoom = expf(logf(camera.zoom) + ((float)GetMouseWheelMove()*0.1f));

@@ -22,12 +22,29 @@ bool GameScene::Initialize() {
     
     world.LoadTextures();
 
+    Mob::LoadTextures();
+
+    background.LoadTextures();
+
     camera.Initialize(Vector2(WORLD_WIDTH * TILE_SIZE / 2.0, SURFACE_BASE * TILE_SIZE)); //0,0 for now
 
     int spawnX = WORLD_WIDTH / 2;
     int spawnY = world.FindSurfaceY(spawnX);
 
 	player.Initialize(Vector2(spawnX * TILE_SIZE, spawnY * TILE_SIZE - 64)); //spawn player 
+
+    for (int i = 0; i < 5; i++) {
+
+        int x = spawnX + GetRandomValue(-20, 20);
+        int y = world.FindSurfaceY(x);
+
+        Vector2 spawnPos(x * TILE_SIZE, (y - 10) * TILE_SIZE);
+
+        Mob chicken;
+        chicken.Initialize(MobID::Chicken, spawnPos);
+        mobs.push_back(chicken);
+
+    }
 
     return true;
 }
@@ -38,6 +55,11 @@ void GameScene::Update(float dt) {
 
     player.Update(dt, world);  
 
+    //update every mob for now
+    for (int i = 0; i < mobs.size(); i++) {
+        mobs[i].Update(dt, world);
+    }
+
     camera.Follow(player.GetCenter());
     camera.Update(dt);
 }
@@ -46,9 +68,18 @@ void GameScene::Draw() {
 
     BeginDrawing();
     ClearBackground(SKYBLUE);
+
+    background.Render(camera);
+
     camera.BeginMode();
 
     world.Render(camera);
+
+    //draw every mob for now
+    for (int i = 0; i < mobs.size(); i++) {
+        mobs[i].Render();
+    }
+
     player.Render();
 
     camera.EndMode();

@@ -1,11 +1,13 @@
 #pragma once
-
+#include <vector>
 #include "Scene.h"
 #include "GameCamera.h"
 #include "World.h"
+#include "Background.h"
 #include "Player.h"
 #include "headers/PlayerUI.h"
 #include "headers/Health.h"
+#include "Mob.h"
 
 class GameScene : public Scene {
 public:
@@ -26,7 +28,9 @@ private:
     float elapsed;
     GameCamera camera;
     World world;
+    Background background;
     Player player;
+    std::vector<Mob> mobs;
 
     Health playerHealth;
     PlayerUI playerUI{ &playerHealth, 5 };

@@ -8,7 +8,7 @@ class Player {
 
 private:
 
-	Rectangle rect = { 0, 0, 24, 48 }; //a rectangle holds a pos AND a size! 1.5tiles x 3 tiles
+	Rectangle rect = { 0, 0, 14, 40 }; //a rectangle holds a pos AND a size! 1.5tiles x 3 tiles but still deciding 14,40 is pretty nice
 
 	bool facingRight = true;
 	Color colour = RED;

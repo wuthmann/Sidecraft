@@ -20,6 +20,8 @@ public:
 
 	Camera2D GetCamera() const;
 
+	float GetZoom() const;
+
 private:
 	
 	Camera2D camera;
