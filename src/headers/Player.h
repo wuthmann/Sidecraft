@@ -32,9 +32,13 @@ public:
 
 	Vector2 GetCenter() const;
 	Rectangle GetRect() const;
+	Vector2 GetMousePosition() const;
+	Vector2 GetMouseWorldPosition(const GameCamera& camera) const;
+	Vector2 GetMouseTilePosition(const GameCamera& camera) const;
+	BlockID GetMouseTile(const World& world, const GameCamera& camera) const;
 
 	Inventory inv;
-	int CurrentInventoryIndex = 0;
+	int currentInventoryIndex = 0;
 
 
 

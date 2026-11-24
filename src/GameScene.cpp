@@ -2,6 +2,16 @@
 
 #include <cmath>
 #include <raylib.h>
+#include <raymath.h>
+
+//constants for gameplay
+namespace {
+    //interaction distance of 4 tiles
+	const float MAX_TILE_INTERACTION_DISTANCE = TILE_SIZE * 4.0f;
+	//line of sight step size, smaller = more accurate but slower
+    //checks every quarter tile
+	const float LINE_OF_SIGHT_STEP = TILE_SIZE / 4.0f;
+}
 
 // Start scene at 0 seconds
 GameScene::GameScene(){
@@ -91,55 +101,214 @@ void GameScene::Draw() {
     EndDrawing();
 }
 
-void GameScene::HandleInput() {
-    // Switch to start menu on ESC
-    if (IsKeyPressed(KEY_ESCAPE)) {
-        RequestSceneChange(SCENE_NUMBER::StartMenu);
-    }
+void GameScene::HandleInput(){
+//back to menu with escape 
+// TODO: change to pause menu
+	if (IsKeyPressed(KEY_ESCAPE)) {
+		RequestSceneChange(SCENE_NUMBER::StartMenu);
+	}
+
+    //left mouse button destroys tile
+	if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        //get mouse position in tile space
+        Vector2 mouseTilePosition = player.GetMouseTilePosition(camera);
+        int tileX = static_cast<int>(mouseTilePosition.x);
+        int tileY = static_cast<int>(mouseTilePosition.y);
+        //check if inbounds
+        if (world.IsOutSideBounds(tileX, tileY)) {
+            return;
+        }
+        //destroy tile
+		DestroyTile(tileX, tileY);
+	}
+	//right mouse button places tile, cannot be placed if currently destorying a tile
+	else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+		//get mouse position in tile space
+        Vector2 mouseTilePosition = player.GetMouseTilePosition(camera);
+        int tileX = static_cast<int>(mouseTilePosition.x);
+        int tileY = static_cast<int>(mouseTilePosition.y);
+        //check if inbounds
+        if (world.IsOutSideBounds(tileX, tileY)) {
+            return;
+        }
+        //place tile
+		PlaceTile(tileX, tileY);
+	}
 }
 
-bool GameScene::DestroyTile(int x, int y) {
-    //get the block id
+bool GameScene::DestroyTile(int x, int y){
+	//check that player can interact with the tile
+	if (!CanInteractWithTile(x, y)) {
+		return false;
+	}
+
+	//get the block id,check if it can be broken
 	BlockID id = world.GetTile(x, y);
-	//check if block can break
-    if (GetBlockInfo(id).canBreak == false) {
-        return false;
-    }
-	//check if block requires pickaxe and if player does not have one equipped
-    if (GetBlockInfo(id).requiresPickaxe && player.inv.ItemAtIndex(player.CurrentInventoryIndex) != 20) {
-        return false;
+	const BlockInfo& blockInfo = GetBlockInfo(id);
+	if (!blockInfo.canBreak) {
+		return false;
 	}
-    //check if in inventory
-	int index = player.inv.FindItemSlot((int)id);
-    //if not found, find first empty slot
-    if (index == -1) { 
-        index = player.inv.FirstEmptySlot();
+
+	//check if player has pickaxe equipped if the block requires it
+	int selectedItemId = player.inv.ItemAtIndex(player.currentInventoryIndex);
+
+	if (blockInfo.requiresPickaxe && selectedItemId != 20) {
+		return false;
 	}
-	//if inventory is not full add to inventory
-    if (index != -1) {
-        player.inv.AddItem((int)id, 1, index);
+
+	//add item to inventory, if inventory is full or add fails, return false
+	int inventoryIndex = player.inv.FindItemSlot(static_cast<int>(id));
+
+	if (inventoryIndex == -1) {
+		inventoryIndex = player.inv.FirstEmptySlot();
 	}
-	//change tile to air, return true
-    world.SetTile(x, y, BlockID::Air);
-    return true;
+
+	if (inventoryIndex == -1) {
+		return false;
+	}
+
+	if (!player.inv.AddItem(static_cast<int>(id), 1, inventoryIndex)) {
+		return false;
+	}
+
+	//set the destroyed tile to air
+	world.SetTile(x, y, BlockID::Air);
+
+	return true;
 }
 
-bool GameScene::PlaceTile(int x, int y) {
-    //check that the tile is air, if not return false
-    if (world.GetTile(x, y) != BlockID::Air) {
-        return false;
-    }
-	int itemId = player.inv.ItemAtIndex(player.CurrentInventoryIndex);
-	//check if curently selected item is a block, if not return false
-    if (itemId < 1 || itemId >= (int)BlockID::BLOCK_COUNT) {
-        return false;
+bool GameScene::PlaceTile(int x, int y){
+	//check that player can interact with the tile
+	if (!CanInteractWithTile(x, y)) {
+		return false;
 	}
-    //check if block is placable (isnt ore)
-    if (!GetBlockInfo((BlockID)itemId).isOre) {
-        return false;
+	//check that the tile is air, if not return false
+	if (world.GetTile(x, y) != BlockID::Air) {
+		return false;
 	}
-	//set the world title, remove from inventory, return true
-	world.SetTile(x, y, (BlockID)itemId);
-	player.inv.RemoveItem(1, player.CurrentInventoryIndex);
-    return true;
+	//check the tile is not in mid air
+	if (!HasAdjacentTile(x, y)) {
+		return false;
+	}
+	//setup a rectangle for the tile
+	Rectangle tileRect = {
+		static_cast<float>(x * TILE_SIZE),
+		static_cast<float>(y * TILE_SIZE),
+		static_cast<float>(TILE_SIZE),
+		static_cast<float>(TILE_SIZE)
+	};
+	//check collision between tile rectangle and player
+	//so player cannot place a tile inside themselves
+	if (CheckCollisionRecs(tileRect, player.GetRect())) {
+		return false;
+	}
+
+	//get the item id of the currently selected inventory slot, check if it is a valid block id
+	int itemId = player.inv.ItemAtIndex(
+		player.currentInventoryIndex
+	);
+	if (itemId < 1 || itemId >= static_cast<int>(BlockID::BLOCK_COUNT)) {
+		return false;
+	}
+	BlockID blockId = static_cast<BlockID>(itemId);
+	const BlockInfo& blockInfo = GetBlockInfo(blockId);
+
+	//ore cant be placed as block, return false
+	if (blockInfo.isOre) {
+		return false;
+	}
+
+	//check that the player has at least 1 of the item in their inventory
+	if (player.inv.QuantityAtIndex(player.currentInventoryIndex) <= 0) {
+		return false;
+	}
+
+	//cheange the tile and remove from inventory
+	world.SetTile(x, y, blockId);
+	player.inv.RemoveItem(1, player.currentInventoryIndex);
+
+	return true;
+}
+
+//check that the player can interact with the tile
+bool GameScene::CanInteractWithTile(int tileX, int tileY) const{
+    //check if itle is in bounds
+	if (world.IsOutSideBounds(tileX, tileY)) {
+		return false;
+	}
+
+    //find distance between player and tile
+	Vector2 playerCenter = player.GetCenter();
+	Vector2 tileCenter = {
+		tileX * TILE_SIZE + TILE_SIZE / 2.0f,
+		tileY * TILE_SIZE + TILE_SIZE / 2.0f
+	};
+	float distance = Vector2Distance(playerCenter, tileCenter);
+
+    //check if tile is in range
+	if (distance > MAX_TILE_INTERACTION_DISTANCE) {
+		return false;
+	}
+
+	//check if there is line of sight to the tile
+	return HasLineOfSight(tileX, tileY);
+}
+
+//check that there is no tiles between the player and the tile
+bool GameScene::HasLineOfSight(int tileX, int tileY) const{
+	//get the center of the player and tile, get distance and direction
+	Vector2 start = player.GetCenter();
+	Vector2 target = {
+		tileX * TILE_SIZE + TILE_SIZE / 2.0f,
+		tileY * TILE_SIZE + TILE_SIZE / 2.0f
+	};
+	Vector2 direction = Vector2Subtract(target, start);
+	float distance = Vector2Length(direction);
+
+    //avoid divide by zero, normalize direction
+	if (distance == 0.0f) {
+		return true;
+	}
+	direction = Vector2Scale(direction, 1.0f / distance);
+
+	//step through the line from the player to the tile, checking for solid tiles
+	for (float travelled = LINE_OF_SIGHT_STEP; travelled < distance; travelled += LINE_OF_SIGHT_STEP) {
+		Vector2 position = Vector2Add(start,Vector2Scale(direction, travelled));
+		int currentTileX = static_cast<int>(std::floor(position.x / TILE_SIZE));
+		int currentTileY = static_cast<int>(std::floor(position.y / TILE_SIZE));
+
+		//check if tile is the target tile, if so return true
+		if (currentTileX == tileX && currentTileY == tileY) {
+			return true;
+		}
+
+		//check if tile is solid, if so return false
+		if (world.IsSolid(currentTileX, currentTileY)) {
+			return false;
+		}
+	}
+	return true;
+}
+
+//check for solid tiles in all 4 directions
+bool GameScene::HasAdjacentTile(int tileX, int tileY) const{
+	//setup directions (constexpr is a compile time const)
+	constexpr int directions[4][2] = {
+		{ 0, -1 }, // Above
+		{ 0,  1 }, // Below
+		{ -1, 0 }, // Left
+		{ 1,  0 }  // Right
+	};
+	//check each direction for a solid tile
+	for (const auto& direction : directions) {
+		int adjacentX = tileX + direction[0];
+		int adjacentY = tileY + direction[1];
+
+		if (!world.IsOutSideBounds(adjacentX, adjacentY) &&
+			world.IsSolid(adjacentX, adjacentY)) {
+			return true;
+		}
+	}
+
+	return false;
 }

@@ -1,3 +1,4 @@
+#include <cmath>
 #include <raylib.h>
 #include "headers/Player.h"
 
@@ -13,6 +14,39 @@ void Player::Initialize(Vector2 spawnPoint) {
 
 
 void Player::Update(float dt, const World& world) {
+
+	//Inventory selection inputs
+	if (IsKeyDown(KEY_ONE)) {
+		currentInventoryIndex = 0;
+	}
+	if (IsKeyDown(KEY_TWO)) {
+		currentInventoryIndex = 1;
+	}
+	if (IsKeyDown(KEY_THREE)) {
+		currentInventoryIndex = 2;
+	}
+	if (IsKeyDown(KEY_FOUR)) {
+		currentInventoryIndex = 3;
+	}
+	if (IsKeyDown(KEY_FIVE)) {
+		currentInventoryIndex = 4;
+	}
+	if (IsKeyDown(KEY_SIX)) {
+		currentInventoryIndex = 5;
+	}
+	if (IsKeyDown(KEY_SEVEN)) {
+		currentInventoryIndex = 6;
+	}
+	if (IsKeyDown(KEY_EIGHT)) {
+		currentInventoryIndex = 7;
+	}
+	if (IsKeyDown(KEY_NINE)) {
+		currentInventoryIndex = 8;
+	}
+	if (IsKeyDown(KEY_ZERO)) {
+		currentInventoryIndex = 9;
+	}
+
 
 	//if not pressing anything -> vel is (0,0)
 	vel.x = 0;
@@ -115,4 +149,34 @@ Vector2 Player::GetCenter() const
 Rectangle Player::GetRect() const
 {
 	return rect;
+}
+
+//mouse position inscreen space
+Vector2 Player::GetMousePosition() const{
+	return ::GetMousePosition();
+}
+
+//mouse position in world space
+Vector2 Player::GetMouseWorldPosition(const GameCamera& camera) const{
+	return GetScreenToWorld2D(GetMousePosition(), camera.GetCamera());
+}
+
+//mouse position in tile space
+Vector2 Player::GetMouseTilePosition(const GameCamera& camera) const{
+	Vector2 mouseWorldPosition = GetMouseWorldPosition(camera);
+	return Vector2(std::floor(mouseWorldPosition.x / TILE_SIZE), std::floor(mouseWorldPosition.y / TILE_SIZE));
+}
+
+//returns block id of the tile the mouse is over, returns air out of bounds
+BlockID Player::GetMouseTile(const World& world, const GameCamera& camera) const{
+	Vector2 tilePosition = GetMouseTilePosition(camera);
+
+	int tileX = static_cast<int>(tilePosition.x);
+	int tileY = static_cast<int>(tilePosition.y);
+
+	if (world.IsOutSideBounds(tileX, tileY)) {
+		return BlockID::Air;
+	}
+
+	return world.GetTile(tileX, tileY);
 }

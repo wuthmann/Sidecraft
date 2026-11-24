@@ -24,15 +24,17 @@ public:
 	bool PlaceTile(int x, int y);
 
 private:
+	bool CanInteractWithTile(int tileX, int tileY) const;
+	bool HasLineOfSight(int tileX, int tileY) const;
+	bool HasAdjacentTile(int tileX, int tileY) const;
 
-    float elapsed;
-    GameCamera camera;
-    World world;
-    Background background;
-    Player player;
-    std::vector<Mob> mobs;
+	float elapsed;
+	GameCamera camera;
+	World world;
+	Background background;
+	Player player;
+	std::vector<Mob> mobs;
 
-    Health playerHealth;
-    PlayerUI playerUI{ &playerHealth, 5 };
-  
+	Health playerHealth;
+	PlayerUI playerUI{ &playerHealth, 5 };
 };
