@@ -51,7 +51,7 @@ inline const MobInfo Mobs[] = {
 
 class Mob {
 
-private:
+protected:
 
 	Health health; //for later when we have damage
 	float speed;
@@ -79,7 +79,7 @@ private:
 public:
 
 	static void LoadTextures(); //call once, like world.LoadTextures()
-
+	MobID GetType() const;
 	void Initialize(MobID id, Vector2 spawnPoint);
 	void Update(float dt, const World& world);
 	void Render() const;

@@ -44,6 +44,12 @@ bool GameScene::Initialize() {
         chicken.Initialize(MobID::Chicken, spawnPos);
         mobs.push_back(chicken);
 
+
+
+        Zombie zombie;
+        zombie.Initialize(MobID::Zombie, spawnPos);
+        mobs.push_back(zombie);
+
     }
 
     return true;
@@ -55,13 +61,20 @@ void GameScene::Update(float dt) {
 
     player.Update(dt, world);  
 
-    //update every mob for now
+    //update every mob for now 
+    //lowk used lil bit of AI :(
     for (int i = 0; i < mobs.size(); i++) {
-        mobs[i].Update(dt, world);
+        if (mobs[i].GetType() == MobID::Zombie) {
+            ((Zombie&)mobs[i]).Update(dt, world, player);
+        }
+        else {
+            mobs[i].Update(dt, world);
+        }
     }
 
     camera.Follow(player.GetCenter());
     camera.Update(dt);
+    
 }
 
 void GameScene::Draw() {

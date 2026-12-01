@@ -36,6 +36,7 @@
     <ClInclude Include="src\headers\Timer.h" />
     <ClInclude Include="src\headers\Window.h" />
     <ClInclude Include="src\headers\World.h" />
+    <ClInclude Include="src\headers\Zombie.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Background.cpp" />
@@ -53,6 +54,7 @@
     <ClCompile Include="src\Timer.cpp" />
     <ClCompile Include="src\Window.cpp" />
     <ClCompile Include="src\World.cpp" />
+    <ClCompile Include="src\Zombie.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

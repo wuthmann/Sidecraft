@@ -34,7 +34,7 @@ void Mob::Initialize(MobID id, Vector2 spawnPoint) {
 
 }
 
-void Mob::Update(float dt, const World& world) {
+ void Mob::Update(float dt, const World& world) {
 
 	//our... "ai"
 	//walk then turn then walk then turn
@@ -114,5 +114,11 @@ void Mob::Render() const {
 Rectangle Mob::GetRect() const {
 
 	return rect;
+
+}
+
+MobID Mob::GetType() const { 
+	
+	return type; 
 
 }

@@ -8,6 +8,7 @@
 #include "headers/PlayerUI.h"
 #include "headers/Health.h"
 #include "Mob.h"
+#include "headers/Zombie.h"
 
 class GameScene : public Scene {
 public:
