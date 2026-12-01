@@ -70,9 +70,9 @@ void GameScene::Update(float dt) {
     player.Update(dt, world);  
 
 	if (player.justAttacked) {
-		for (Mob& mob : mobs) {
-			if (CheckCollisionRecs(player.GetAttackRect(), mob.GetRect())) {
-				mob.TakeDamage(player.attackDamage);
+		for (const auto &mob : mobs) {
+			if (CheckCollisionRecs(player.GetAttackRect(), mob->GetRect())) {
+				mob->TakeDamage(player.attackDamage);
 			}
 		}
 	}
@@ -80,8 +80,8 @@ void GameScene::Update(float dt) {
     //update every mob for now
     for (int i = 0; i < mobs.size(); i++) {
 
-		if (mobs[i].IsDead() == false) {
-			mobs[i].Update(dt, world);
+		if (mobs[i]->IsDead() == false) {
+			mobs[i]->Update(dt, world, player);
 		}
         
     }
