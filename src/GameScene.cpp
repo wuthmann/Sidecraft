@@ -65,9 +65,21 @@ void GameScene::Update(float dt) {
 
     player.Update(dt, world);  
 
+	if (player.justAttacked) {
+		for (Mob& mob : mobs) {
+			if (CheckCollisionRecs(player.GetAttackRect(), mob.GetRect())) {
+				mob.TakeDamage(player.attackDamage);
+			}
+		}
+	}
+
     //update every mob for now
     for (int i = 0; i < mobs.size(); i++) {
-        mobs[i].Update(dt, world);
+
+		if (mobs[i].IsDead() == false) {
+			mobs[i].Update(dt, world);
+		}
+        
     }
 
     camera.Follow(player.GetCenter());

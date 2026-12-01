@@ -116,3 +116,14 @@ Rectangle Mob::GetRect() const {
 	return rect;
 
 }
+
+void Mob::TakeDamage(int amount)
+{
+	health.TakeDamage(amount);
+}
+
+bool Mob::IsDead() {
+
+	return health.IsDead();
+
+}

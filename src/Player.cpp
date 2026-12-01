@@ -48,6 +48,14 @@ void Player::Update(float dt, const World& world) {
 	}
 
 
+	justAttacked = IsKeyPressed(KEY_E);
+
+	if (justAttacked) {
+		attacking = true;
+		frameIndex = 16;
+		animTimer = 0.0f;
+	}
+
 	//if not pressing anything -> vel is (0,0)
 	vel.x = 0;
 
@@ -93,7 +101,22 @@ void Player::Update(float dt, const World& world) {
 
 
 	//ANIMATION
-	if (!onGround) {
+	if (attacking) {
+
+		animTimer += dt;
+
+		if (animTimer > 0.1f) { //play each frame for 0.1 seconds
+			frameIndex++;
+			animTimer = 0.0f;
+
+			if (frameIndex > 17) { //frame 17 and 18 for punch
+				attacking = false;
+				frameIndex = 0;
+			}
+		}
+
+	}
+	else if (!onGround) {
 
 		frameIndex = 1;
 		animTimer = 0.0f;
@@ -179,4 +202,25 @@ BlockID Player::GetMouseTile(const World& world, const GameCamera& camera) const
 	}
 
 	return world.GetTile(tileX, tileY);
+}
+
+Rectangle Player::GetAttackRect() const
+{
+
+	Rectangle attackRect = rect; //start with our hitbox
+
+	attackRect.width = attackRange;
+
+	if (facingRight) {
+
+		attackRect.x = rect.x + rect.width;
+
+	}
+	else {
+
+		attackRect.x = rect.x - attackRange;
+
+	}
+
+	return attackRect;
 }

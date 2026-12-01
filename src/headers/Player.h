@@ -24,6 +24,10 @@ private:
 	int frameIndex = 0;
 	float animTimer = 0.0f;
 
+	//attack
+	bool attacking = false;
+	float attackRange = 15.0f; //how far infront
+
 public:
 
 	void Initialize(Vector2 spawnPoint);
@@ -37,9 +41,13 @@ public:
 	Vector2 GetMouseTilePosition(const GameCamera& camera) const;
 	BlockID GetMouseTile(const World& world, const GameCamera& camera) const;
 
+	Rectangle GetAttackRect() const;
+
 	Inventory inv;
 	int currentInventoryIndex = 0;
 
+	bool justAttacked = false;
+	int attackDamage = 5;
 
 
 
