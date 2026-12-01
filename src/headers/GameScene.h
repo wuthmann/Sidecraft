@@ -31,7 +31,7 @@ private:
     World world;
     Background background;
     Player player;
-    std::vector<Mob> mobs;
+    std::vector<std::unique_ptr<Mob>> mobs;
 
     Health playerHealth;
     PlayerUI playerUI{ &playerHealth, 5 };

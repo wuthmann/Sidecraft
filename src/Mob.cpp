@@ -1,4 +1,5 @@
 #include "headers/Mob.h"
+#include  "headers/Player.h"
 
 void Mob::LoadTextures()
 {
@@ -34,7 +35,7 @@ void Mob::Initialize(MobID id, Vector2 spawnPoint) {
 
 }
 
- void Mob::Update(float dt, const World& world) {
+ void Mob::Update(float dt, const World& world, const Player& player) {
 
 	//our... "ai"
 	//walk then turn then walk then turn

@@ -5,7 +5,7 @@
 
 class Zombie : public Mob {
 public:
-	void Update(float dt, const World& world, const Player& player);
+	void Update(float dt, const World& world, const Player& player) override;
 	void mob();
 	void attack();
 };

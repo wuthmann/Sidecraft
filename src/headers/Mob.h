@@ -3,6 +3,7 @@
 
 #include "World.h"
 #include "Health.h"
+#include "Player.h"
 
 //very similar to our Block.h class
 
@@ -81,7 +82,7 @@ public:
 	static void LoadTextures(); //call once, like world.LoadTextures()
 	MobID GetType() const;
 	void Initialize(MobID id, Vector2 spawnPoint);
-	void Update(float dt, const World& world);
+	virtual void Update(float dt, const World& world, const Player& player);
 	void Render() const;
 
 	Rectangle GetRect() const;

@@ -3,7 +3,7 @@
 
 
 void Zombie::Update(float dt, const World& world, const Player& player)  {
-
+	
 	//TODO walk towards player
 	Rectangle playerRect = player.GetRect();
 
