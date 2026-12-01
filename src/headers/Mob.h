@@ -87,5 +87,9 @@ public:
 
 	Rectangle GetRect() const;
 
+	//attack
+	void TakeDamage(int amount);
+	bool IsDead();
+
 
 };

@@ -25,6 +25,9 @@ public:
 	bool PlaceTile(int x, int y);
 
 private:
+	bool CanInteractWithTile(int tileX, int tileY) const;
+	bool HasLineOfSight(int tileX, int tileY) const;
+	bool HasAdjacentTile(int tileX, int tileY) const;
 
     float elapsed;
     GameCamera camera;
@@ -33,7 +36,6 @@ private:
     Player player;
     std::vector<std::unique_ptr<Mob>> mobs;
 
-    Health playerHealth;
-    PlayerUI playerUI{ &playerHealth, 5 };
-  
+	Health playerHealth;
+	PlayerUI playerUI{ &playerHealth, 5 };
 };

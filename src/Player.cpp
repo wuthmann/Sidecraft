@@ -1,3 +1,4 @@
+#include <cmath>
 #include <raylib.h>
 #include "headers/Player.h"
 
@@ -13,6 +14,47 @@ void Player::Initialize(Vector2 spawnPoint) {
 
 
 void Player::Update(float dt, const World& world) {
+
+	//Inventory selection inputs
+	if (IsKeyDown(KEY_ONE)) {
+		currentInventoryIndex = 0;
+	}
+	if (IsKeyDown(KEY_TWO)) {
+		currentInventoryIndex = 1;
+	}
+	if (IsKeyDown(KEY_THREE)) {
+		currentInventoryIndex = 2;
+	}
+	if (IsKeyDown(KEY_FOUR)) {
+		currentInventoryIndex = 3;
+	}
+	if (IsKeyDown(KEY_FIVE)) {
+		currentInventoryIndex = 4;
+	}
+	if (IsKeyDown(KEY_SIX)) {
+		currentInventoryIndex = 5;
+	}
+	if (IsKeyDown(KEY_SEVEN)) {
+		currentInventoryIndex = 6;
+	}
+	if (IsKeyDown(KEY_EIGHT)) {
+		currentInventoryIndex = 7;
+	}
+	if (IsKeyDown(KEY_NINE)) {
+		currentInventoryIndex = 8;
+	}
+	if (IsKeyDown(KEY_ZERO)) {
+		currentInventoryIndex = 9;
+	}
+
+
+	justAttacked = IsKeyPressed(KEY_E);
+
+	if (justAttacked) {
+		attacking = true;
+		frameIndex = 16;
+		animTimer = 0.0f;
+	}
 
 	//if not pressing anything -> vel is (0,0)
 	vel.x = 0;
@@ -59,7 +101,22 @@ void Player::Update(float dt, const World& world) {
 
 
 	//ANIMATION
-	if (!onGround) {
+	if (attacking) {
+
+		animTimer += dt;
+
+		if (animTimer > 0.1f) { //play each frame for 0.1 seconds
+			frameIndex++;
+			animTimer = 0.0f;
+
+			if (frameIndex > 17) { //frame 17 and 18 for punch
+				attacking = false;
+				frameIndex = 0;
+			}
+		}
+
+	}
+	else if (!onGround) {
 
 		frameIndex = 1;
 		animTimer = 0.0f;
@@ -115,4 +172,55 @@ Vector2 Player::GetCenter() const
 Rectangle Player::GetRect() const
 {
 	return rect;
+}
+
+//mouse position inscreen space
+Vector2 Player::GetMousePosition() const{
+	return ::GetMousePosition();
+}
+
+//mouse position in world space
+Vector2 Player::GetMouseWorldPosition(const GameCamera& camera) const{
+	return GetScreenToWorld2D(GetMousePosition(), camera.GetCamera());
+}
+
+//mouse position in tile space
+Vector2 Player::GetMouseTilePosition(const GameCamera& camera) const{
+	Vector2 mouseWorldPosition = GetMouseWorldPosition(camera);
+	return Vector2(std::floor(mouseWorldPosition.x / TILE_SIZE), std::floor(mouseWorldPosition.y / TILE_SIZE));
+}
+
+//returns block id of the tile the mouse is over, returns air out of bounds
+BlockID Player::GetMouseTile(const World& world, const GameCamera& camera) const{
+	Vector2 tilePosition = GetMouseTilePosition(camera);
+
+	int tileX = static_cast<int>(tilePosition.x);
+	int tileY = static_cast<int>(tilePosition.y);
+
+	if (world.IsOutSideBounds(tileX, tileY)) {
+		return BlockID::Air;
+	}
+
+	return world.GetTile(tileX, tileY);
+}
+
+Rectangle Player::GetAttackRect() const
+{
+
+	Rectangle attackRect = rect; //start with our hitbox
+
+	attackRect.width = attackRange;
+
+	if (facingRight) {
+
+		attackRect.x = rect.x + rect.width;
+
+	}
+	else {
+
+		attackRect.x = rect.x - attackRange;
+
+	}
+
+	return attackRect;
 }

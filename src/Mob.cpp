@@ -118,8 +118,13 @@ Rectangle Mob::GetRect() const {
 
 }
 
-MobID Mob::GetType() const { 
-	
-	return type; 
+void Mob::TakeDamage(int amount)
+{
+	health.TakeDamage(amount);
+}
+
+bool Mob::IsDead() {
+
+	return health.IsDead();
 
 }
