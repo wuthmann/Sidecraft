@@ -1,4 +1,5 @@
 #include "headers/GameScene.h"
+#include "headers/SaveSystem.h"
 
 #include <cmath>
 #include <raylib.h>
@@ -43,6 +44,11 @@ bool GameScene::Initialize() {
 
 	player.Initialize(Vector2(spawnX * TILE_SIZE, spawnY * TILE_SIZE - 64)); //spawn player 
 
+
+	//load save
+	const bool loadedSave = SaveSystem::Load(world, player);
+
+	//MAY NEED TO CHANGE THIS ONCE SAVING MOBS POSITION IS IMPLEMENTED, FOR NOW ALWAYS SPAWN SOME MOBS
     for (int i = 0; i < 5; i++) {
 
         int x = spawnX + GetRandomValue(-20, 20);
@@ -119,10 +125,21 @@ void GameScene::Draw() {
 }
 
 void GameScene::HandleInput(){
-//back to menu with escape 
+//back to menu with escape, save game state when exiting 
 // TODO: change to pause menu
 	if (IsKeyPressed(KEY_ESCAPE)) {
+		SaveSystem::Save(world, player);
 		RequestSceneChange(SCENE_NUMBER::StartMenu);
+	}
+
+	//quicksave with f5
+	if (IsKeyPressed(KEY_F5)) {
+		SaveSystem::Save(world, player);
+	}
+
+	//quickload with f9
+	if (IsKeyPressed(KEY_F9)) {
+		SaveSystem::Load(world, player);
 	}
 
     //left mouse button destroys tile
@@ -150,6 +167,11 @@ void GameScene::HandleInput(){
         }
         //place tile
 		PlaceTile(tileX, tileY);
+	}
+
+	//for bugtesting, add pickaxe to current slot
+	if (IsKeyPressed(KEY_P)) {
+		player.inv.AddItem(20, 1, player.currentInventoryIndex);
 	}
 }
 

@@ -224,3 +224,11 @@ Rectangle Player::GetAttackRect() const
 
 	return attackRect;
 }
+
+//set player position with no velocity (for loading saves)
+void Player::SetPosition(Vector2 position) {
+	rect.x = position.x;
+	rect.y = position.y;
+	vel = { 0.0f, 0.0f };
+	onGround = true;
+}

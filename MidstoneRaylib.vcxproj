@@ -30,6 +30,7 @@
     <ClInclude Include="src\headers\Player.h" />
     <ClInclude Include="src\headers\PlayerUI.h" />
     <ClInclude Include="src\headers\raylib.h" />
+    <ClInclude Include="src\headers\SaveSystem.h" />
     <ClInclude Include="src\headers\Scene.h" />
     <ClInclude Include="src\headers\SceneManager.h" />
     <ClInclude Include="src\headers\StartMenuScene.h" />
@@ -48,6 +49,7 @@
     <ClCompile Include="src\Mob.cpp" />
     <ClCompile Include="src\Player.cpp" />
     <ClCompile Include="src\PlayerUI.cpp" />
+    <ClCompile Include="src\SaveSystem.cpp" />
     <ClCompile Include="src\Scene.cpp" />
     <ClCompile Include="src\SceneManager.cpp" />
     <ClCompile Include="src\StartMenuScene.cpp" />

@@ -83,6 +83,18 @@ int Inventory::FindItemSlot(int itemId) const{
 			return i;
 		}
 	}
+
 	return -1;
 }
-;
+
+int Inventory::GetSlotCount() const {
+	return maxItems;
+}
+
+//used to avoid problems during load
+void Inventory::Clear() {
+	for (InventorySlot& slot : items) {
+		slot.itemId = -1;
+		slot.quantity = 0;
+	}
+}

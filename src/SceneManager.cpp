@@ -6,6 +6,7 @@
 #include "headers/GameScene.h"
 #include "headers/Player.h"
 #include <raylib.h>
+#include <algorithm>
 
 // Default to not running, nullptrs, windowed, 60FPS
 SceneManager::SceneManager()
@@ -56,7 +57,8 @@ void SceneManager::Run() {
     while (isRunning && !window->ShouldClose()) {
 
 		// Get delta time and handle events
-        float dt = timer->GetDelta();
+        //clamp to avoid physics issues when frame drops (when saving)
+		float dt = std::clamp(timer->GetDelta(), 0.0f, 0.1f);
         HandleEvents();
 
 

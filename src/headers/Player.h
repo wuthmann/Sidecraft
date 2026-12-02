@@ -42,6 +42,7 @@ public:
 	BlockID GetMouseTile(const World& world, const GameCamera& camera) const;
 
 	Rectangle GetAttackRect() const;
+	void SetPosition(Vector2 position);
 
 	Inventory inv;
 	int currentInventoryIndex = 0;

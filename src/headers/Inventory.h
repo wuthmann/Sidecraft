@@ -17,6 +17,8 @@ public:
 	int QuantityAtIndex(int index) const;
 	int FirstEmptySlot() const;
 	int FindItemSlot(int itemId) const;
+	int GetSlotCount() const;
+	void Clear();
 
 private:
 	int maxItems;
