@@ -169,9 +169,19 @@ void GameScene::HandleInput(){
 		PlaceTile(tileX, tileY);
 	}
 
-	//for bugtesting, add pickaxe to current slot
+	//craft pickaxe with p
 	if (IsKeyPressed(KEY_P)) {
-		player.inv.AddItem(20, 1, player.currentInventoryIndex);
+		CraftPickaxe();
+	}
+
+	//craft sword with L
+	if (IsKeyPressed(KEY_L)) {
+		CraftSword();
+	}
+
+	//craft armour with M
+	if (IsKeyPressed(KEY_M)) {
+		CraftArmour();
 	}
 }
 
@@ -240,6 +250,13 @@ bool GameScene::PlaceTile(int x, int y){
 	//so player cannot place a tile inside themselves
 	if (CheckCollisionRecs(tileRect, player.GetRect())) {
 		return false;
+	}
+
+	//check collision against all mobs
+	for (const auto& mobPtr : mobs) {
+		if (CheckCollisionRecs(tileRect, mobPtr->GetRect())) {
+			return false;
+		}
 	}
 
 	//get the item id of the currently selected inventory slot, check if it is a valid block id
@@ -347,7 +364,88 @@ bool GameScene::HasAdjacentTile(int tileX, int tileY) const{
 			world.IsSolid(adjacentX, adjacentY)) {
 			return true;
 		}
+		//wood does not have collision, so check for wood as well
+		if (!world.IsOutSideBounds(adjacentX, adjacentY) &&
+			world.GetTile(adjacentX, adjacentY) == BlockID::Wood) {
+			return true;
+		}
 	}
 
 	return false;
+}
+
+bool GameScene::CraftPickaxe() {
+	//check if player has enough wood (3) in inventory
+	int woodSlot = player.inv.FindItemSlot(static_cast<int>(BlockID::Wood));
+	if (woodSlot == -1 || player.inv.QuantityAtIndex(woodSlot) < 3) {
+		return false;
+	}
+	//check if player already has a pickaxe in inventory
+	int pickaxeSlot = player.inv.FindItemSlot(20);
+	if (pickaxeSlot != -1) {
+		return false;
+	}
+	//check if inventory has space for pickaxe, if not return false
+	pickaxeSlot = player.inv.FirstEmptySlot();
+	if (pickaxeSlot == -1) {
+		return false;
+	}
+	//remove 3 wood from inventory
+	if (!player.inv.RemoveItem(3, woodSlot)) {
+		return false;
+	}
+	//add pickaxe to inventory
+	player.inv.AddItem(1, 20, pickaxeSlot);
+	return true;
+}
+
+bool GameScene::CraftSword() {
+	//check if player already has a sword in inventory
+	int swordSlot = player.inv.FindItemSlot(21);
+	if (swordSlot != -1) {
+		return false;
+	}
+	//check if player has enough wood (1) and iron (2) in inventory
+	int woodSlot = player.inv.FindItemSlot(static_cast<int>(BlockID::Wood));
+	if (woodSlot == -1 || player.inv.QuantityAtIndex(woodSlot) < 1) {
+		return false;
+	}
+	int ironSlot = player.inv.FindItemSlot(static_cast<int>(BlockID::Iron));
+	if (ironSlot == -1 || player.inv.QuantityAtIndex(ironSlot) < 2) {
+		return false;
+	}
+	//check if inventory has space for sword, if not return false
+	swordSlot = player.inv.FirstEmptySlot();
+	if (swordSlot == -1) {
+		return false;
+	}
+	//remove 1 wood and 2 iron from inventory
+	if (!player.inv.RemoveItem(1, woodSlot)) {
+		return false;
+	}
+	if (!player.inv.RemoveItem(2, ironSlot)) {
+		return false;
+	}
+	//add sword to inventory
+	player.inv.AddItem(1, 21, swordSlot);
+	return true;
+}
+
+bool GameScene::CraftArmour() {
+	//check if player currently has armour
+	if (player.hasArmour) {
+		return false;
+	}
+	//check player has enough iron (5) in inventory
+	int ironSlot = player.inv.FindItemSlot(static_cast<int>(BlockID::Iron));
+	if (ironSlot == -1 || player.inv.QuantityAtIndex(ironSlot) < 5) {
+		return false;
+	}
+	//remove iron from inventory
+	if (!player.inv.RemoveItem(5, ironSlot)) {
+		return false;
+	}
+	//give player armour
+	player.hasArmour = true;
+	return true;
 }

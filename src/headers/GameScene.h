@@ -28,6 +28,9 @@ private:
 	bool CanInteractWithTile(int tileX, int tileY) const;
 	bool HasLineOfSight(int tileX, int tileY) const;
 	bool HasAdjacentTile(int tileX, int tileY) const;
+    bool CraftPickaxe();
+	bool CraftSword();
+    bool CraftArmour();
 
     float elapsed;
     GameCamera camera;

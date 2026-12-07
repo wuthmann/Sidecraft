@@ -45,6 +45,7 @@ inline const BlockInfo BLOCKS[] = {
 //ITEM IDs not stored in Block.h
 //-1 is nothing
 //20 is pickaxe
+//21 is sword
 
 inline const BlockInfo& GetBlockInfo(BlockID id) {
 

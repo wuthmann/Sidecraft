@@ -28,6 +28,7 @@ private:
 	bool attacking = false;
 	float attackRange = 15.0f; //how far infront
 
+
 public:
 
 	void Initialize(Vector2 spawnPoint);
@@ -49,6 +50,7 @@ public:
 
 	bool justAttacked = false;
 	int attackDamage = 5;
+	bool hasArmour = false;
 
 
 
