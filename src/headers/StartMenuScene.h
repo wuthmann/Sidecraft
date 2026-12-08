@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Scene.h"
+#include "Background.h"
 
 class StartMenuScene : public Scene {
 public:
@@ -11,4 +12,7 @@ public:
     void Update(float dt) override;
     void Draw() override;
     void HandleInput() override;
+
+private:
+    Background background;
 };

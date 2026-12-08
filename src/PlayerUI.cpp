@@ -1,5 +1,6 @@
 #include "headers/PlayerUI.h"
-#include "headers/Inventory.h" // Adjust path if Inventory.h is in a different folder
+#include "headers/Inventory.h"
+#include <algorithm>
 #include <cstdio>
 #include <raylib.h>
 
@@ -79,21 +80,51 @@ void PlayerUI::Update() {
             selectedSlot = i;
         }
     }
+
+    // Test health increase/decrease with Up and Down arrow keys
+    if (playerHealthRef) {
+        if (IsKeyPressed(KEY_UP)) {
+            playerHealthRef->Heal(10);
+        }
+        if (IsKeyPressed(KEY_DOWN)) {
+            playerHealthRef->TakeDamage(10);
+        }
+    }
 }
 
 void PlayerUI::DrawUI() {
     if (!playerHealthRef) return;
 
-    // --- HEALTH BAR UI ---
+    // --- BIGGER RED HEALTH BAR UI ---
     float currentHp = (float)playerHealthRef->GetCurrentHealth();
-    float maxHp = 100.0f;
+    float maxHp = (float)playerHealthRef->GetMaxHealth();
+    if (maxHp <= 0.0f) {
+        maxHp = 100.0f;
+    }
+    currentHp = std::clamp(currentHp, 0.0f, maxHp);
 
-    Rectangle healthBarRect = { 20.0f, 100.0f, 200.0f, 24.0f };
+    Rectangle healthBarRect = { 20.0f, 80.0f, 320.0f, 36.0f };
+    float hpRatio = currentHp / maxHp;
+
+    // Dark red background + bright red fill + crisp border
+    DrawRectangleRec(healthBarRect, Color{ 60, 10, 10, 255 });
+    Rectangle fillRect = {
+        healthBarRect.x,
+        healthBarRect.y,
+        healthBarRect.width * hpRatio,
+        healthBarRect.height
+    };
+    DrawRectangleRec(fillRect, RED);
+    DrawRectangleLinesEx(healthBarRect, 3.0f, MAROON);
+
     char healthText[32];
     sprintf(healthText, "HP: %.0f / %.0f", currentHp, maxHp);
-
-    float healthBarHealth = currentHp;
-    GuiProgressBar(healthBarRect, NULL, healthText, &healthBarHealth, 0.0f, maxHp);
+    int fontSize = 20;
+    int textWidth = MeasureText(healthText, fontSize);
+    int textX = (int)(healthBarRect.x + (healthBarRect.width - textWidth) / 2.0f);
+    int textY = (int)(healthBarRect.y + (healthBarRect.height - fontSize) / 2.0f);
+    DrawText(healthText, textX + 1, textY + 1, fontSize, BLACK);
+    DrawText(healthText, textX, textY, fontSize, WHITE);
 
     // --- HOTBAR UI ---
     float slotSize = 50.0f;
@@ -107,7 +138,6 @@ void PlayerUI::DrawUI() {
         BlockID id = BlockID::Air;
         int count = 0;
 
-        // Pull live slot data from player.inv if linked; otherwise use manual SetSlotBlock slots
         if (playerInventoryRef) {
             int rawId = playerInventoryRef->ItemAtIndex(i);
             count = playerInventoryRef->QuantityAtIndex(i);
@@ -142,14 +172,12 @@ void PlayerUI::DrawUI() {
 
             Texture2D tex = blockTextures[(int)id];
             if (tex.id > 0) {
-                // Top-left tile: width = tex.width / 3.0f, height = same size for a square block
                 float tileW = (float)tex.width / 3.0f;
                 float tileH = tileW;
                 Rectangle sourceRect = { 0.0f, 0.0f, tileW, tileH };
                 DrawTexturePro(tex, sourceRect, destRect, { 0.0f, 0.0f }, 0.0f, WHITE);
             }
             else {
-                // If you see a solid color box here, the PNG didn't load from disk
                 DrawRectangleRec(destRect, GetBlockInfo(id).colour);
             }
 
