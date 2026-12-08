@@ -34,6 +34,7 @@
     <ClInclude Include="src\headers\SaveSystem.h" />
     <ClInclude Include="src\headers\Scene.h" />
     <ClInclude Include="src\headers\SceneManager.h" />
+    <ClInclude Include="src\headers\Slime.h" />
     <ClInclude Include="src\headers\StartMenuScene.h" />
     <ClInclude Include="src\headers\Timer.h" />
     <ClInclude Include="src\headers\Window.h" />
@@ -44,6 +45,7 @@
     <ClCompile Include="src\Background.cpp" />
     <ClCompile Include="src\GameCamera.cpp" />
     <ClCompile Include="src\GameScene.cpp" />
+    <ClCompile Include="src\Slime.cpp" />
     <ClCompile Include="src\Health.cpp" />
     <ClCompile Include="src\Inventory.cpp" />
     <ClCompile Include="src\main.cpp" />

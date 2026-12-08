@@ -34,17 +34,19 @@ struct MobInfo {
 	int walkFrameEnd;  //last walking frame
 
 	float speed;
-	int maxHealth;    //for killing? later on
+	int maxHealth;
+
+	int damage; //0 = harmless
 
 };
 
 inline const MobInfo Mobs[] = {
-	// NAME        TEXTURE                        FRAME W/H     HITBOX W/H    WALK START/END    SPEED MHEALH
-	{  "Chicken", "assets/Mob/Mob_Chicken.png",    52,  40,     20,  28,     1,  8,           60.0f,   20  }, 
-	{  "Bunny",   "assets/Mob/Mob_Bunny.png",      48,  40,     20,  26,     1,  6,           90.0f,   10  },
-	{  "Slime",   "assets/Mob/Mob_Slime.png",      74,  52,     32,  36,     0,  3,           50.0f,   40  }, 
-	{  "Zombie",  "assets/Mob/Mob_Zombie.png",     38,  48,     20,  44,     0,  2,           40.0f,   50  }, 
-    { "MiniBoss",  "assets/Mob/Mob_MiniBoss.png",  38,  48,     20,  44,     0,  2,           60.0f,   100 },
+	// NAME        TEXTURE                        FRAME W/H     HITBOX W/H    WALK START/END    SPEED MHEALH DAMAGE
+	{  "Chicken", "assets/Mob/Mob_Chicken.png",    52,  40,     20,  28,     1,  8,           60.0f,   20,  0}, 
+	{  "Bunny",   "assets/Mob/Mob_Bunny.png",      48,  40,     20,  26,     1,  6,           120.0f,   10,  0},
+	{  "Slime",   "assets/Mob/Mob_Slime.png",      74,  52,     32,  36,     0,  3,           50.0f,   40,  5}, 
+	{  "Zombie",  "assets/Mob/Mob_Zombie.png",     38,  48,     20,  44,     0,  2,           40.0f,   50,  10}, 
+    { "MiniBoss",  "assets/Mob/Mob_MiniBoss.png",  38,  48,     20,  44,     0,  2,           60.0f,   100, 20},
 };
 //assets/Mob/Mob_Zombie.png
 // 
@@ -57,8 +59,12 @@ class Mob {
 
 protected:
 
+	Color colour = WHITE; //slimetest
+
 	Health health; //for later when we have damage
+	float normalSpeed;
 	float speed;
+	int damage = 0;
 
 	MobID type = MobID::Chicken; //default
 	Rectangle rect = { 0, 0, 0, 0 }; //empty hitbox settings
@@ -68,6 +74,9 @@ protected:
 	float turnTimer = 0.0f;
 
 	float gravity = 2000.0f; //? TODO maybe a global var
+
+	float hitTimer = 0.0f; 
+	float attackCooldown = 0.0f;
 
 	//anim
 	int frameIndex = 0;
@@ -91,8 +100,13 @@ public:
 	Rectangle GetRect() const;
 
 	//attack
+	int GetDamage();
 	void TakeDamage(int amount);
 	bool IsDead();
+
+	void UpdateTimers(float dt);
+	bool CanAttack();
+	void StartAttackCooldown();
 
 
 };

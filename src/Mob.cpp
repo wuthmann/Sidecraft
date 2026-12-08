@@ -9,6 +9,11 @@ void Mob::LoadTextures()
 	}
 }
 
+MobID Mob::GetType() const
+{
+	return type;
+}
+
 void Mob::Initialize(MobID id, Vector2 spawnPoint) {
 
 	type = id;
@@ -22,6 +27,8 @@ void Mob::Initialize(MobID id, Vector2 spawnPoint) {
 
 	health = Health(info.maxHealth);
 	speed = info.speed;
+	normalSpeed = info.speed;
+	damage = info.damage;
 
 	walkFrameStart = info.walkFrameStart;
 	walkFrameEnd = info.walkFrameEnd;
@@ -42,7 +49,7 @@ void Mob::Initialize(MobID id, Vector2 spawnPoint) {
 	turnTimer -= dt;
 	if (turnTimer <= 0) {
 		facingRight = !facingRight;
-		turnTimer = GetRandomValue(10, 30) / 10.0f;
+		turnTimer = GetRandomValue(10, 60) / 10.0f;
 	}
 
 	if (facingRight) {
@@ -55,11 +62,21 @@ void Mob::Initialize(MobID id, Vector2 spawnPoint) {
 	//grav
 	vel.y += gravity * dt;
 
-	//collision x and turn around if we hit a wall
+	//collision x and turn around if we hit a 2 BLOCK HIGH wall
 	rect.x += vel.x * dt;
 	if (world.CollidesWith(rect)) {
 		rect.x -= vel.x * dt;
-		facingRight = !facingRight;
+
+		Rectangle stepUp = rect;
+
+		stepUp.x += vel.x * dt;
+		stepUp.y -= TILE_SIZE + 2;
+
+		if (world.CollidesWith(stepUp) == false) {
+			rect = stepUp;
+		} else {
+			facingRight = !facingRight;
+		}
 	}
 
 	//collision y
@@ -72,7 +89,7 @@ void Mob::Initialize(MobID id, Vector2 spawnPoint) {
 	//walking frames
 	animTimer += dt;
 
-	if (animTimer > 0.25f) {
+	if (animTimer > 0.1f) {
 
 		frameIndex++;
 
@@ -106,7 +123,13 @@ void Mob::Render() const {
 
 	Vector2 drawPos( (rect.x + rect.width / 2 - frameW / 2), (rect.y + rect.height - frameH + 2)); // + 2 looks good
 
-	DrawTextureRec(textures[(int)type], frameRect, drawPos, WHITE);
+	//flash red when hit
+	Color tint = colour;
+	if (hitTimer > 0) {
+		tint = RED;
+	}
+
+	DrawTextureRec(textures[(int)type], frameRect, drawPos, tint);
 
 }
 
@@ -118,13 +141,50 @@ Rectangle Mob::GetRect() const {
 
 }
 
+int Mob::GetDamage()
+{
+	return damage;
+}
+
 void Mob::TakeDamage(int amount)
 {
 	health.TakeDamage(amount);
+	hitTimer = 0.2f;
 }
 
 bool Mob::IsDead() {
 
 	return health.IsDead();
 
+}
+
+void Mob::UpdateTimers(float dt)
+{
+	//red flash
+	if (hitTimer > 0) {
+		hitTimer -= dt;
+	}
+
+	if (attackCooldown > 0) {
+		attackCooldown -= dt;
+	}
+
+	//slow em down a bit
+	if (hitTimer > 0) {
+		speed = normalSpeed / 2;
+	}
+	else {
+		speed = normalSpeed;
+	}
+
+}
+
+bool Mob::CanAttack()
+{
+	return attackCooldown <= 0;
+}
+
+void Mob::StartAttackCooldown()
+{
+	attackCooldown = 0.75f;
 }

@@ -10,6 +10,7 @@
 #include "Mob.h"
 #include "headers/Zombie.h"
 #include "headers/MiniBoss.h"
+#include "headers/Slime.h"
 class GameScene : public Scene {
 public:
     GameScene();
@@ -30,6 +31,8 @@ private:
     bool CraftPickaxe();
 	bool CraftSword();
     bool CraftArmour();
+    void SpawnMob(MobID type);
+    void UpdateSpawns();
 
     float elapsed;
     GameCamera camera;

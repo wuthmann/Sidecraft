@@ -24,9 +24,15 @@ private:
 	int frameIndex = 0;
 	float animTimer = 0.0f;
 
+	//tools
+	Texture2D pickaxeSprite = {};
+	Texture2D swordSprite = {};
+	float swingTimer = 0.0f;
+
 	//attack
 	bool attacking = false;
-	float attackRange = 15.0f; //how far infront
+	float attackRange = 20.0f; //how far infront
+	float hitTimer = 0.0f; //red flash
 
 
 public:
@@ -44,6 +50,7 @@ public:
 
 	Rectangle GetAttackRect() const;
 	void SetPosition(Vector2 position);
+	void TakeHit();
 
 	Inventory inv;
 	int currentInventoryIndex = 0;

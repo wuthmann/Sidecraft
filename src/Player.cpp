@@ -10,10 +10,17 @@ void Player::Initialize(Vector2 spawnPoint) {
 
 	sprite = LoadTexture("assets/player/Player_SpriteSheet.png");
 
+	pickaxeSprite = LoadTexture("assets/items/pickaxe.png");
+	swordSprite = LoadTexture("assets/items/sword.png");
+
 }
 
 
 void Player::Update(float dt, const World& world) {
+
+	if (hitTimer > 0) {
+		hitTimer -= dt;
+	}
 
 	//Inventory selection inputs
 	if (IsKeyDown(KEY_ONE)) {
@@ -48,12 +55,13 @@ void Player::Update(float dt, const World& world) {
 	}
 
 
-	justAttacked = IsKeyPressed(KEY_E);
+	justAttacked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 
 	if (justAttacked) {
 		attacking = true;
 		frameIndex = 16;
 		animTimer = 0.0f;
+		swingTimer = 0.0f;
 	}
 
 	//if not pressing anything -> vel is (0,0)
@@ -104,6 +112,7 @@ void Player::Update(float dt, const World& world) {
 	if (attacking) {
 
 		animTimer += dt;
+		swingTimer += dt;
 
 		if (animTimer > 0.1f) { //play each frame for 0.1 seconds
 			frameIndex++;
@@ -160,7 +169,67 @@ void Player::Render() const
 	//centre the sprite on the hitbox w feet on the bottom of the hitbox
 	Vector2 drawPos(rect.x + rect.width / 2 - 20, rect.y + rect.height - 54); //
 
-	DrawTextureRec(sprite, frameRect, drawPos, WHITE);
+	Color tint = WHITE;
+	if (hitTimer > 0) {
+		tint = RED;
+	}
+
+	DrawTextureRec(sprite, frameRect, drawPos, tint);
+
+	//held item
+
+	if (attacking == false) {
+		return;
+	}
+
+	int heldItem = inv.ItemAtIndex(currentInventoryIndex);
+
+	Texture2D heldTexture = {};
+	bool holdingItem = false;
+
+	if (heldItem == 20) {
+		heldTexture = pickaxeSprite;
+		holdingItem = true;
+	}
+	if (heldItem == 21) {
+		heldTexture = swordSprite;
+		holdingItem = true;
+	}
+
+	if (holdingItem == false) {
+		return;
+	}
+
+	float itemSize = (float)heldTexture.width; //width and height should be same 16x16 ex
+
+	//how far through the swing we are
+	float progress = swingTimer / 0.2f;
+	if (progress > 1.0f) {
+		progress = 1.0f; //zero to one
+	}
+
+	//the whole picture
+	Rectangle source = { 0, 0, (float)heldTexture.width, (float)heldTexture.height };
+
+	//the hand
+	Rectangle dest = { rect.x + rect.width / 2, rect.y + rect.height / 2, itemSize, itemSize };
+
+	Vector2 origin = { 0, 0 }; //the point the item spins around
+	float rotation = 0.0f;
+
+	if (facingRight) {
+		dest.x = dest.x + 10; //had to move it a bit out infront of body
+		origin = Vector2{ 0, itemSize }; //bottom left corner of the picture
+		rotation = -60.0f + progress * 150.0f; 
+	}
+	else {
+		dest.x = dest.x - 10;
+		source.width = -source.width;
+		origin = Vector2{ itemSize, itemSize }; //bottom right corner of the flipped picture
+		rotation = 60.0f - progress * 150.0f; //same swing * -1
+	}
+
+	DrawTexturePro(heldTexture, source, dest, origin, rotation, WHITE);
 
 }
 
@@ -209,7 +278,15 @@ Rectangle Player::GetAttackRect() const
 
 	Rectangle attackRect = rect; //start with our hitbox
 
-	attackRect.width = attackRange;
+	float range = attackRange;
+	if (inv.ItemAtIndex(currentInventoryIndex) == 21) {
+		range = 45.0f; //sword range = 45
+	}
+	if (inv.ItemAtIndex(currentInventoryIndex) == 20) {
+		range = 35.0f; //pickaxe range = 35
+	}
+
+	attackRect.width = range;
 
 	if (facingRight) {
 
@@ -231,4 +308,9 @@ void Player::SetPosition(Vector2 position) {
 	rect.y = position.y;
 	vel = { 0.0f, 0.0f };
 	onGround = true;
+}
+
+void Player::TakeHit()
+{
+	hitTimer = 0.2f;
 }

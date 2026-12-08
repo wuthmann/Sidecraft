@@ -47,30 +47,17 @@ bool GameScene::Initialize() {
 	player.Initialize(Vector2(spawnX * TILE_SIZE, spawnY * TILE_SIZE - 64)); //spawn player 
 
 
+	int x = spawnX + GetRandomValue(-20, 20);
+	int y = world.FindSurfaceY(x);
+	Vector2 spawnPos(x * TILE_SIZE, (y - 10) * TILE_SIZE);
+
+	MiniBoss miniBoss;
+	miniBoss.Initialize(MobID::MiniBoss, spawnPos);
+	mobs.push_back(std::make_unique<MiniBoss>(miniBoss));
+
+
 	//load save
 	const bool loadedSave = SaveSystem::Load(world, player);
-
-	//MAY NEED TO CHANGE THIS ONCE SAVING MOBS POSITION IS IMPLEMENTED, FOR NOW ALWAYS SPAWN SOME MOBS
-    for (int i = 0; i < 5; i++) {
-
-        int x = spawnX + GetRandomValue(-20, 20);
-        int y = world.FindSurfaceY(x);
-
-        Vector2 spawnPos(x * TILE_SIZE, (y - 10) * TILE_SIZE);
-
-        Mob chicken;
-        chicken.Initialize(MobID::Chicken, spawnPos);
-        mobs.push_back(std::make_unique<Mob>(chicken));
-
-		Zombie zombie;
-		zombie.Initialize(MobID::Zombie, spawnPos);
-        mobs.push_back(std::make_unique<Zombie>(zombie));
-
-		MiniBoss miniBoss;
-		miniBoss.Initialize(MobID::MiniBoss, spawnPos);
-		mobs.push_back(std::make_unique<MiniBoss>(miniBoss));
-
-    }
 
     return true;
 }
@@ -84,10 +71,24 @@ void GameScene::Update(float dt) {
 	player.currentInventoryIndex = playerUI.GetSelectedSlot();
 
 	if (player.justAttacked) {
+
+		int damage = player.attackDamage;
+		int heldItem = player.inv.ItemAtIndex(player.currentInventoryIndex);
+		if (heldItem == 21) { //sword
+			damage = 15;
+		}
+
 		for (const auto &mob : mobs) {
 			if (CheckCollisionRecs(player.GetAttackRect(), mob->GetRect())) {
-				mob->TakeDamage(player.attackDamage);
+				mob->TakeDamage(damage);
 			}
+		}
+	}
+
+	//remove dead mobs	//go backwords so removing doesnt skip
+	for (int i = mobs.size() - 1; i >= 0; i--) {
+		if (mobs[i]->IsDead()) {
+			mobs.erase(mobs.begin() + i);
 		}
 	}
 
@@ -95,10 +96,43 @@ void GameScene::Update(float dt) {
     for (int i = 0; i < mobs.size(); i++) {
 
 		if (mobs[i]->IsDead() == false) {
+			mobs[i]->UpdateTimers(dt);
 			mobs[i]->Update(dt, world, player);
 		}
         
     }
+
+	//loop to check if a mob is damaging the player
+	for (int i = 0; i < mobs.size(); i++) {
+
+		int mobDamage = mobs[i]->GetDamage();
+
+		if (mobDamage > 0 && mobs[i]->CanAttack()) {
+			if (CheckCollisionRecs(player.GetRect(), mobs[i]->GetRect())) {
+
+				playerHealth.TakeDamage(mobDamage);
+				player.TakeHit();
+				mobs[i]->StartAttackCooldown();
+
+			}
+		}
+
+	}
+
+	//player died go back to world spawn
+	if (playerHealth.IsDead()) {
+
+		playerHealth = Health(playerHealth.GetMaxHealth()); //heal
+
+		//same spawn spot as the start of the game
+		int spawnX = WORLD_WIDTH / 2;
+		int spawnY = world.FindSurfaceY(spawnX);
+		player.SetPosition(Vector2(spawnX * TILE_SIZE, spawnY * TILE_SIZE - 64));
+
+	}
+
+	//handle spawns
+	UpdateSpawns();
 
     camera.Follow(player.GetCenter());
     camera.Update(dt);
@@ -403,7 +437,7 @@ bool GameScene::CraftPickaxe() {
 		return false;
 	}
 	//add pickaxe to inventory
-	player.inv.AddItem(1, 20, pickaxeSlot);
+	player.inv.AddItem(20, 1, pickaxeSlot);
 	return true;
 }
 
@@ -435,7 +469,7 @@ bool GameScene::CraftSword() {
 		return false;
 	}
 	//add sword to inventory
-	player.inv.AddItem(1, 21, swordSlot);
+	player.inv.AddItem(21, 1, swordSlot);
 	return true;
 }
 
@@ -456,4 +490,85 @@ bool GameScene::CraftArmour() {
 	//give player armour
 	player.hasArmour = true;
 	return true;
+}
+
+void GameScene::SpawnMob(MobID type)
+{
+	if (type == MobID::Chicken || type == MobID::Bunny) { //hardcode the selection for now
+
+		//SPAWN THE MOB ON THE SURFACE
+		int x = GetRandomValue(0, WORLD_WIDTH - 1);
+		int y = world.FindSurfaceY(x);
+
+		Mob mob;
+		mob.Initialize(type, Vector2(x * TILE_SIZE, (y - 1) * TILE_SIZE));
+		mobs.push_back(std::make_unique<Mob>(mob));
+
+	}
+	else if (type == MobID::Zombie) {
+
+		//SPAWN THE MOB IN A CAVE
+		int x = GetRandomValue(0, WORLD_WIDTH - 1);
+		int y = GetRandomValue(world.FindSurfaceY(x) + 15, WORLD_HEIGHT - 2); //somewhere underground
+		//top left 0,0
+		//find surface y, go 15 deeper, and somewhere between that and our max world height
+
+		//needs air blocks to stand in and solid ground under
+		if (world.GetTile(x, y) == BlockID::Air && world.GetTile(x, y - 1) == BlockID::Air) {
+			//they keep getting stuck fat zombies
+			Zombie zombie;
+			zombie.Initialize(MobID::Zombie, Vector2(x * TILE_SIZE, (y + 1) * TILE_SIZE - 1));
+			mobs.push_back(std::make_unique<Zombie>(zombie));
+		}
+	}
+	else if (type == MobID::Slime) {
+		//SPAWN THE MOB ON THE SURFACE
+		int x = GetRandomValue(0, WORLD_WIDTH - 1);
+		int y = world.FindSurfaceY(x) - 10;
+
+		//needs air blocks to stand in and solid ground under
+		Slime slime;
+		slime.Initialize(MobID::Slime, Vector2(x * TILE_SIZE, (y + 1) * TILE_SIZE - 1));
+		mobs.push_back(std::make_unique<Slime>(slime));
+
+	}
+
+}
+
+void GameScene::UpdateSpawns()
+{
+
+	int chickens = 0;
+	int bunnies = 0;
+	int zombies = 0;
+	int slimes = 0;
+
+	for (int i = 0; i < mobs.size(); i++) {
+		if (mobs[i]->GetType() == MobID::Chicken) {
+			chickens++;
+		}
+		if (mobs[i]->GetType() == MobID::Bunny) {
+			bunnies++;
+		}
+		if (mobs[i]->GetType() == MobID::Zombie) {
+			zombies++;
+		}
+		if (mobs[i]->GetType() == MobID::Slime) {
+			slimes++;
+		}
+	}
+
+	if (chickens < 20) {
+		SpawnMob(MobID::Chicken);
+	}
+	if (bunnies < 20) {
+		SpawnMob(MobID::Bunny);
+	}
+	if (zombies < 20) {
+		SpawnMob(MobID::Zombie);
+	}
+	if (slimes < 20) {
+		SpawnMob(MobID::Slime);
+	}
+
 }
