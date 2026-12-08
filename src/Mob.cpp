@@ -188,3 +188,20 @@ void Mob::StartAttackCooldown()
 {
 	attackCooldown = 0.75f;
 }
+
+Vector2 Mob::GetPosition() const {
+	return { rect.x, rect.y };
+}
+
+void Mob::SetPosition(Vector2 position) {
+	rect.x = position.x;
+	rect.y = position.y;
+}
+
+int Mob::GetHealth() const {
+	return health.GetCurrentHealth();
+}
+
+void Mob::SetHealth(int currentHealth) {
+	health.SetHealth(currentHealth);
+}

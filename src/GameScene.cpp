@@ -57,7 +57,7 @@ bool GameScene::Initialize() {
 
 
 	//load save
-	const bool loadedSave = SaveSystem::Load(world, player);
+	const bool loadedSave = SaveSystem::Load(world, player, playerHealth, mobs);
 
     return true;
 }
@@ -170,18 +170,18 @@ void GameScene::HandleInput(){
 //back to menu with escape, save game state when exiting 
 // TODO: change to pause menu
 	if (IsKeyPressed(KEY_ESCAPE)) {
-		SaveSystem::Save(world, player);
+		SaveSystem::Save(world, player, playerHealth, mobs);
 		RequestSceneChange(SCENE_NUMBER::StartMenu);
 	}
 
 	//quicksave with f5
 	if (IsKeyPressed(KEY_F5)) {
-		SaveSystem::Save(world, player);
+		SaveSystem::Save(world, player, playerHealth, mobs);
 	}
 
 	//quickload with f9
 	if (IsKeyPressed(KEY_F9)) {
-		SaveSystem::Load(world, player);
+		SaveSystem::Load(world, player, playerHealth, mobs);
 	}
 
     //left mouse button destroys tile

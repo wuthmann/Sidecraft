@@ -98,6 +98,11 @@ public:
 	void Render() const;
 
 	Rectangle GetRect() const;
+	Vector2 GetPosition() const;
+	void SetPosition(Vector2 position);
+
+	int GetHealth() const;
+	void SetHealth(int currentHealth);
 
 	//attack
 	int GetDamage();

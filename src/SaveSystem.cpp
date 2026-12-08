@@ -1,4 +1,7 @@
 #include "headers/SaveSystem.h"
+#include "headers/MiniBoss.h"
+#include "headers/Slime.h"
+#include "headers/Zombie.h"
 
 #include <filesystem>
 #include <fstream>
@@ -16,8 +19,25 @@ namespace SaveSystem {
         constexpr const char* SAVE_FILE = "save/world.json";
     }
 
+	//create a mob based on the type, used for loading
+	std::unique_ptr<Mob> CreateMob(MobID type) {
+		switch (type) {
+		case MobID::Slime:
+			return std::make_unique<Slime>();
+		case MobID::Zombie:
+			return std::make_unique<Zombie>();
+		case MobID::MiniBoss:
+			return std::make_unique<MiniBoss>();
+		//chickens and bunnies do not have a class, may have to change this
+		case MobID::Chicken:
+		case MobID::Bunny:
+		default:
+			return std::make_unique<Mob>();
+		}
+	}
+
 	//wrote this before adding nlohmann library, can be cleaned up using that later on
-    bool Save(const World& world, const Player& player) {
+    bool Save(const World& world, const Player& player, const Health& health, const std::vector<std::unique_ptr<Mob>>& mobs) {
 		//create the directory (does nothing if it already exists)
         std::filesystem::create_directories(SAVE_DIRECTORY);
 
@@ -72,6 +92,11 @@ namespace SaveSystem {
         saveFile << "    },\n";
 		//selected inventory slot
         saveFile << "    \"selectedInventoryIndex\": " << player.currentInventoryIndex << ",\n";
+		//write player health
+		saveFile << "    \"health\": {\n";
+		saveFile << "      \"current\": " << health.GetCurrentHealth() << ",\n";
+		saveFile << "      \"max\": " << health.GetMaxHealth() << "\n";
+		saveFile << "    },\n";
 
         //write inventory
         saveFile << "    \"inventory\": [\n";
@@ -89,7 +114,27 @@ namespace SaveSystem {
             saveFile << "\n";
         }
         saveFile << "    ]\n";
-        saveFile << "  }\n";
+        saveFile << "  },\n";
+
+		//write mobs
+		saveFile << "  \"mobs\": [\n";
+		for (std::size_t i = 0; i < mobs.size(); ++i) {
+			const Mob& mob = *mobs[i];
+			const Vector2 position = mob.GetPosition();
+			saveFile << "    {\n";
+			saveFile << "      \"type\": " << static_cast<int>(mob.GetType()) << ",\n";
+			saveFile << "      \"position\": {\n";
+			saveFile << "        \"x\": " << position.x << ",\n";
+			saveFile << "        \"y\": " << position.y << "\n";
+			saveFile << "      },\n";
+			saveFile << "      \"health\": " << mob.GetHealth() << "\n";
+			saveFile << "    }";
+			if (i + 1 < mobs.size()) {
+				saveFile << ",";
+			}
+			saveFile << "\n";
+		}
+		saveFile << "  ]\n";
         saveFile << "}\n";
 
         //check there werre no errors
@@ -120,7 +165,7 @@ namespace SaveSystem {
 		player.SetPosition(Vector2(spawnX * TILE_SIZE, spawnY * TILE_SIZE - 64)); //spawn player 
 	}
 
-	bool Load(World& world, Player& player) {
+	bool Load(World& world, Player& player, Health& health, std::vector<std::unique_ptr<Mob>>& mobs) {
 		//open the save file
 		std::ifstream saveFile(SAVE_FILE);
 		if (!saveFile.is_open()) {
@@ -176,9 +221,15 @@ namespace SaveSystem {
 			const float playerX = savedPosition.at("x").get<float>();
 			const float playerY = savedPosition.at("y").get<float>();
 			const int selectedInventoryIndex = savedPlayer.at("selectedInventoryIndex").get<int>();
+			const int currentHealth = savedPlayer.at("health").at("current").get<int>();
 
 			//check selected inventory slot is in range
 			if (selectedInventoryIndex < 0 || selectedInventoryIndex >= player.inv.GetSlotCount()) {
+				return false;
+			}
+
+			//check health is in range
+			if (currentHealth < 0 || currentHealth > health.GetMaxHealth()) {
 				return false;
 			}
 
@@ -215,9 +266,11 @@ namespace SaveSystem {
 
 			//apply loaded player data
 			player.SetPosition({ playerX, playerY });
+			player.currentInventoryIndex = selectedInventoryIndex;
+			health.SetHealth(currentHealth);
 			//move player out of tiles if in one
 			MovePlayerOutOfTiles(world, player);
-			player.currentInventoryIndex = selectedInventoryIndex;
+
 			
 			//clear inventory before adding saved ones to be safe
 			player.inv.Clear();
@@ -233,10 +286,45 @@ namespace SaveSystem {
 				}
 			}
 
+			//load mobs (clear first to avoid duplicates)
+			mobs.clear();
+			const json& savedMobs = saveData.at("mobs");
+			//iterate through saved mobs
+			for (const json& savedMob : savedMobs) {
+				//get type, check validity
+				const int typeValue = savedMob.at("type").get<int>();
+				if (typeValue < 0 || typeValue >= static_cast<int>(MobID::MOB_COUNT)) {
+					return false;
+				}
+				const MobID type = static_cast<MobID>(typeValue);
+				//get position
+				const json& savedMobPosition = savedMob.at("position");
+				const Vector2 position{
+					savedMobPosition.at("x").get<float>(),
+					savedMobPosition.at("y").get<float>()
+				};
+				//check position is within world bounds
+				if (position.x < 0 || position.x >= WORLD_WIDTH * TILE_SIZE || position.y < 0 || position.y >= WORLD_HEIGHT * TILE_SIZE) {
+					return false;
+				}
+				//get health, check validity
+				const int healthValue = savedMob.at("health").get<int>();
+				if (healthValue < 0 || healthValue > Mobs[typeValue].maxHealth) {
+					return false;
+				}
+				//create, initialize, and add mob to the vector
+				std::unique_ptr<Mob> mob = CreateMob(type);
+				mob->Initialize(type, { position.x, position.y + Mobs[typeValue].height });
+				mob->SetPosition(position);
+				mob->SetHealth(healthValue);
+				mobs.push_back(std::move(mob));
+			}
 			return true;
 		}
-		//catch any exceptions, return false
+
+		//catch any exceptions, print error, return false
 		catch (const json::exception&) {
+			std::cerr << "Loading save error" << std::endl;
 			return false;
 		}
 	}

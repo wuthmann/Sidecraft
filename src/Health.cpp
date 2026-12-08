@@ -26,6 +26,19 @@ void Health::Heal(int amount)
 	}
 }
 
+//used for loading player health
+void Health::SetHealth(int amount) {
+	if (amount < 0) {
+		m_currentHealth = 0;
+	}
+	else if (amount > m_maxHealth) {
+		m_currentHealth = m_maxHealth;
+	}
+	else {
+		m_currentHealth = amount;
+	}
+}
+
 bool Health::IsDead() const
 {
 	return m_currentHealth <= 0;
