@@ -64,6 +64,10 @@ bool GameScene::Initialize() {
 		zombie.Initialize(MobID::Zombie, spawnPos);
         mobs.push_back(std::make_unique<Zombie>(zombie));
 
+		MiniBoss miniBoss;
+		miniBoss.Initialize(MobID::MiniBoss, spawnPos);
+		mobs.push_back(std::make_unique<MiniBoss>(miniBoss));
+
     }
 
     return true;

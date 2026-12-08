@@ -13,6 +13,7 @@ enum class MobID : int {
 	Bunny,		// 2
 	Slime,		// 3
 	Zombie,		// 4
+	MiniBoss,	// 5
 	MOB_COUNT	//will always be equal to the total number of blocks we have
 
 };
@@ -43,9 +44,11 @@ inline const MobInfo Mobs[] = {
 	{  "Bunny",   "assets/Mob/Mob_Bunny.png",      48,  40,     20,  26,     1,  6,           90.0f,   10  },
 	{  "Slime",   "assets/Mob/Mob_Slime.png",      74,  52,     32,  36,     0,  3,           50.0f,   40  }, 
 	{  "Zombie",  "assets/Mob/Mob_Zombie.png",     38,  48,     20,  44,     0,  2,           40.0f,   50  }, 
-
+    { "MiniBoss",  "assets/Mob/Mob_MiniBoss.png",  38,  48,     20,  44,     0,  2,           60.0f,   100 },
 };
-
+//assets/Mob/Mob_Zombie.png
+// 
+// 
 //ITEM IDs not stored in Block.h
 //-1 is nothing
 //20 is pickaxe
