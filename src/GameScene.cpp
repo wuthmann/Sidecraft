@@ -33,6 +33,8 @@ bool GameScene::Initialize() {
     
     world.LoadTextures();
 
+	playerUI.LoadBlockTextures();
+
     Mob::LoadTextures();
 
     background.LoadTextures();
@@ -77,7 +79,9 @@ void GameScene::Update(float dt) {
 
     elapsed += dt;
 
-    player.Update(dt, world);  
+	player.Update(dt, world);
+	playerUI.Update();
+	player.currentInventoryIndex = playerUI.GetSelectedSlot();
 
 	if (player.justAttacked) {
 		for (const auto &mob : mobs) {

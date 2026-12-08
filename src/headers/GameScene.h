@@ -38,6 +38,8 @@ private:
     Player player;
     std::vector<std::unique_ptr<Mob>> mobs;
 
+	Inventory playerInventory;
 	Health playerHealth;
-	PlayerUI playerUI{ &playerHealth, 5 };
+
+	PlayerUI playerUI{ &playerHealth, &player.inv, 9 };
 };
