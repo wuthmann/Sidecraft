@@ -4,6 +4,7 @@
 #include "headers/Window.h"
 #include "headers/StartMenuScene.h"
 #include "headers/GameScene.h"
+#include "headers/ControlsScene.h"
 #include "headers/Player.h"
 #include <raylib.h>
 #include <algorithm>
@@ -110,6 +111,9 @@ bool SceneManager::BuildNewScene(SCENE_NUMBER scene_) {
         break;
     case SCENE_NUMBER::Game:
         currentScene = new GameScene();
+        break;
+    case SCENE_NUMBER::Controls:
+        currentScene = new ControlsScene();
         break;
     default:
         // None or unknown: do not create a scene

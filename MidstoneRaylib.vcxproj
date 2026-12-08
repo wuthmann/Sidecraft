@@ -21,6 +21,7 @@
   <ItemGroup>
     <ClInclude Include="src\headers\Background.h" />
     <ClInclude Include="src\headers\Block.h" />
+    <ClInclude Include="src\headers\ControlsScene.h" />
     <ClInclude Include="src\headers\FastNoiseLite.h" />
     <ClInclude Include="src\headers\GameCamera.h" />
     <ClInclude Include="src\headers\GameScene.h" />
@@ -43,6 +44,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Background.cpp" />
+    <ClCompile Include="src\ControlsScene.cpp" />
     <ClCompile Include="src\GameCamera.cpp" />
     <ClCompile Include="src\GameScene.cpp" />
     <ClCompile Include="src\Slime.cpp" />

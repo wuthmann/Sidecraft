@@ -7,7 +7,8 @@ enum class SCENE_NUMBER : int {
     None = -1,
     StartMenu = 0,
     Game = 1,
-    Quit = 2
+    Quit = 2,
+    Controls = 3
 };
 
 // Forward declarations

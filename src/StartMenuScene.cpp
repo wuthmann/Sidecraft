@@ -38,13 +38,21 @@ void StartMenuScene::Draw() {
     int startX = (screenW - MeasureText(startText, startSize)) / 2;
     int startY = screenH / 2 + 5;
 
+    const char* controlsText = "Press TAB to View Controls";
+    int controlsSize = 32;
+    int controlsX = (screenW - MeasureText(controlsText, controlsSize)) / 2;
+    int controlsY = screenH / 2 + 55;
+
     const char* quitText = "Press ESC to Quit";
     int quitSize = 32;
     int quitX = (screenW - MeasureText(quitText, quitSize)) / 2;
-    int quitY = screenH / 2 + 55;
+    int quitY = screenH / 2 + 105;
 
     DrawText(titleText, titleX + 3, titleY + 3, titleSize, BLACK);
     DrawText(titleText, titleX, titleY, titleSize, RAYWHITE);
+
+	DrawText(controlsText, controlsX + 2, controlsY + 2, controlsSize, BLACK);
+	DrawText(controlsText, controlsX, controlsY, controlsSize, RAYWHITE);
 
     DrawText(startText, startX + 2, startY + 2, startSize, BLACK);
     DrawText(startText, startX, startY, startSize, RAYWHITE);
@@ -66,4 +74,7 @@ void StartMenuScene::HandleInput() {
     if (IsKeyPressed(KEY_ESCAPE)) {
         RequestSceneChange(SCENE_NUMBER::Quit);
     }
+    if (IsKeyPressed(KEY_TAB)) {
+        RequestSceneChange(SCENE_NUMBER::Controls);
+	}
 }
