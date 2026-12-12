@@ -50,6 +50,7 @@ void ControlsScene::Draw() {
         {"P", "Craft pickaxe (requires 3 wood)"},
         {"L", "Craft sword (requires 2 iron, 1 wood)"},
         {"M", "Craft armour (requires 5 iron)"},
+        {"R", "Show block highlights"},
         {"F5 / F9", "Save / Load game"},
         {"ESC", "Return to main menu"}
     };
@@ -64,7 +65,7 @@ void ControlsScene::Draw() {
 }
 
 void ControlsScene::HandleInput() {
-    if (IsKeyPressed(KEY_ESCAPE)) {
+    if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_TAB)) {
         RequestSceneChange(SCENE_NUMBER::StartMenu);
         return;
     }

@@ -157,6 +157,11 @@ void GameScene::Draw() {
 
     player.Render();
 
+	Vector2 tilePos = player.GetMouseTilePosition(camera);
+	int tileX = static_cast<int>(tilePos.x);
+	int tileY = static_cast<int>(tilePos.y);
+	playerUI.DrawTileHighlight(player, world, camera, tileX, tileY, CanInteractWithTile(tileX, tileY), HasAdjacentTile(tileX, tileY), TILE_SIZE);
+
     camera.EndMode();
 
     DrawFPS(10, 10);

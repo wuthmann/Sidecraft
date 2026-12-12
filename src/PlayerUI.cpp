@@ -1,8 +1,6 @@
 #include "headers/PlayerUI.h"
-#include "headers/Inventory.h"
 #include <algorithm>
 #include <cstdio>
-#include <raylib.h>
 
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
@@ -20,6 +18,17 @@ PlayerUI::PlayerUI(Health* healthPtr, Inventory* inventoryPtr, int slots)
 }
 
 PlayerUI::~PlayerUI() {
+
+	if (pickaxeTexture.id > 0) {
+		UnloadTexture(pickaxeTexture);
+		pickaxeTexture = Texture2D{ 0 };
+	}
+
+	if (swordTexture.id > 0) {
+		UnloadTexture(swordTexture);
+		swordTexture = Texture2D{ 0 };
+	}
+
     for (Texture2D& tex : blockTextures) {
         if (tex.id > 0) {
             UnloadTexture(tex);
@@ -31,20 +40,29 @@ PlayerUI::~PlayerUI() {
 const char* PlayerUI::GetItemDisplayName(int rawId) {
     if (rawId <= 0) return "";
     if (rawId == 20) return "Pickaxe";
+    if (rawId == 21) return "Sword";
 
     if (rawId < (int)BlockID::BLOCK_COUNT) {
-		BlockID id = static_cast<BlockID>(rawId);
-		// Use BlockInfo to get the display name for the block/fall back to generic label if empty
+        BlockID id = static_cast<BlockID>(rawId);
+        // Use BlockInfo to get the display name for the block/fall back to generic label if empty
         const char* blockName = GetBlockInfo(id).name;
-        if (blockName != nullptr && blockName[0] != '\0') {
-            return blockName;
-        }
-        return "Block";
-	}
+        return (blockName != nullptr && blockName[0] != '\0') ? blockName : "Block";
+    }
 	return "Item";
 }
 
 void PlayerUI::LoadBlockTextures() {
+
+	if (FileExists("assets/items/pickaxe.png")) {
+		pickaxeTexture = LoadTexture("assets/items/pickaxe.png");
+		SetTextureFilter(pickaxeTexture, TEXTURE_FILTER_POINT);
+	}
+
+	if (FileExists("assets/items/sword.png")) {
+		swordTexture = LoadTexture("assets/items/sword.png");
+		SetTextureFilter(swordTexture, TEXTURE_FILTER_POINT);
+	}
+
     for (int i = 0; i < (int)BlockID::BLOCK_COUNT; i++) {
         const char* path = BLOCKS[i].texturePath;
         if (path != nullptr && FileExists(path)) {
@@ -96,6 +114,18 @@ BlockID PlayerUI::GetSelectedBlock() const {
 }
 
 void PlayerUI::Update() {
+
+    if (IsKeyPressed(KEY_R)) {
+        showTileHighlight = !showTileHighlight;
+    }
+
+	if (feedbackTimer > 0.0f) {
+		feedbackTimer -= GetFrameTime();
+		if (feedbackTimer <= 0.0f) {
+			feedbackMessage.clear();
+		}
+	}
+
     // Number keys 1-N select hotbar slots
     for (int i = 0; i < hotbarSlots; i++) {
         if (IsKeyPressed(KEY_ONE + i)) {
@@ -158,6 +188,7 @@ void PlayerUI::DrawUI() {
         Rectangle slotRect = { startX + i * (slotSize + slotSpacing), startY, slotSize, slotSize };
 
         BlockID id = BlockID::Air;
+        int rawId = 0;
         int count = 0;
 
         if (playerInventoryRef) {
@@ -168,22 +199,25 @@ void PlayerUI::DrawUI() {
             }
         }
         else {
-            id = inventorySlots[i].blockId;
+            rawId = static_cast<int>(inventorySlots[i].blockId);
             count = inventorySlots[i].count;
         }
 
         bool hasBlock = (id != BlockID::Air && count > 0);
+        bool isBlock = (rawId > 0 && rawId < (int)BlockID::BLOCK_COUNT && count >0);
+		bool isTool = ((rawId == 20 || rawId == 21) && count > 0);
+		bool hasItem = hasBlock || isTool;
 
         char slotLabel[8] = "";
-        if (!hasBlock) {
-            sprintf(slotLabel, "%d", i + 1);
+        if (!hasItem) {
+            sprintf(slotLabel, "%d", (i + 1) % 10);
         }
 
         if (GuiButton(slotRect, slotLabel)) {
             selectedSlot = i;
         }
 
-        if (hasBlock) {
+        if (hasItem) {
             float padding = 8.0f;
             Rectangle destRect = {
                 slotRect.x + padding,
@@ -191,6 +225,32 @@ void PlayerUI::DrawUI() {
                 slotRect.width - (padding * 2.0f),
                 slotRect.height - (padding * 2.0f)
             };
+
+            if (rawId == 20 && pickaxeTexture.id > 0) {
+                Rectangle src = { 0.0f, 0.0f, (float)pickaxeTexture.width, (float)pickaxeTexture.height };
+                DrawTexturePro(pickaxeTexture, src, destRect, { 0.0f, 0.0f }, 0.0f, WHITE);
+            } else if (rawId == 21 && swordTexture.id > 0) {
+                Rectangle src = { 0.0f, 0.0f, (float)swordTexture.width, (float)swordTexture.height };
+                DrawTexturePro(swordTexture, src, destRect, { 0.0f, 0.0f }, 0.0f, WHITE);
+            }
+            else if (isBlock) {
+                BlockID id = static_cast<BlockID>(rawId);
+                Texture2D tex = blockTextures[(int)id];
+                if (tex.id > 0) {
+                    float tileW = (float)tex.width / 3.0f;
+                    Rectangle sourceRect = { 0.0f, 0.0f, tileW, tileW };
+                    DrawTexturePro(tex, sourceRect, destRect, { 0.0f, 0.0f }, 0.0f, WHITE);
+                }
+                else {
+                    DrawRectangleRec(destRect, GetBlockInfo(id).colour);
+                }
+            }
+
+			if (count > 1) {
+				char countText[8];
+				sprintf(countText, "%d", count);
+				DrawText(countText, (int)(slotRect.x + slotSize - 16), (int)(slotRect.y + slotSize - 16), 14, WHITE);
+			}
 
             Texture2D tex = blockTextures[(int)id];
             if (tex.id > 0) {
@@ -245,3 +305,81 @@ void PlayerUI::DrawUI() {
 
     }
 }
+
+// --- BLOCK HIGHLIGHT ---
+
+void PlayerUI::ShowFeedback(const std::string& msg, float duration) {
+    feedbackMessage = msg;
+    feedbackTimer = duration;
+}
+
+void PlayerUI::DrawFeedbackMessage() {
+    if (feedbackTimer <= 0.0f || feedbackMessage.empty()) return;
+
+    int fontSize = 22;
+    int textWidth = MeasureText(feedbackMessage.c_str(), fontSize);
+    int textX = (GetScreenWidth() - textWidth) / 2;
+    int textY = GetScreenHeight() - 150;
+
+    DrawRectangle(textX - 12, textY - 6, textWidth + 24, fontSize + 12, Color{ 0, 0, 0, 220 });
+    DrawRectangleLines(textX - 12, textY - 6, textWidth + 24, fontSize + 12, GOLD);
+    DrawText(feedbackMessage.c_str(), textX, textY, fontSize, GOLD);
+}
+
+void PlayerUI::DrawTileHighlight(const Player& player, const World& world, const GameCamera&,
+    int tileX, int tileY, bool inRange, bool hasAdjacent, int tileSize) const {
+    
+	if (!showTileHighlight) return;
+	
+
+	if (world.IsOutSideBounds(tileX, tileY)) {
+		return;
+	}
+    
+	BlockID hoveredBlock = world.GetTile(tileX, tileY);
+	int selectedItemId = player.inv.ItemAtIndex(player.currentInventoryIndex);
+
+        Rectangle tileRect = {
+        static_cast<float>(tileX * tileSize),
+        static_cast<float>(tileY * tileSize),
+        static_cast<float>(tileSize),
+        static_cast<float>(tileSize)
+        };
+
+        bool overlapsPlayer = CheckCollisionRecs(tileRect, player.GetRect());
+
+            Color outlineColor = Fade(RED, 0.55f);
+            Color fillColor = Fade(RED, 0.10f);
+
+            if (inRange) {
+                if (hoveredBlock != BlockID::Air && GetBlockInfo(hoveredBlock).canBreak) {
+                    if (GetBlockInfo(hoveredBlock).requiresPickaxe && selectedItemId != 20) {
+                        outlineColor = ORANGE;
+                        fillColor = Fade(ORANGE, 0.15f);
+                    }
+                    else {
+                        outlineColor = GREEN;
+                        fillColor = Fade(GREEN, 0.15f);
+                    }
+                } 
+                else if (hoveredBlock == BlockID::Air && hasAdjacent) {
+                    if (overlapsPlayer) {
+                        outlineColor = RED;
+                        fillColor = Fade(RED, 0.20f);
+                    }
+                    else {
+                        outlineColor = SKYBLUE;
+                        fillColor = Fade(SKYBLUE, 0.12f);
+                    }
+                }
+                else {
+                    return;
+                }
+            }
+            else if (hoveredBlock == BlockID::Air) {
+                return;
+            }
+
+            DrawRectangleRec(tileRect, fillColor);
+            DrawRectangleLinesEx(tileRect, 2.0f, outlineColor);
+        }
