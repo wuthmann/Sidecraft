@@ -19,9 +19,13 @@ private:
     Inventory* playerInventoryRef;
     int selectedSlot;
     int hotbarSlots;
+	int lastSelectedSlot;
+    float labelTimer;
 
     std::vector<HotbarItem> inventorySlots;
     std::vector<Texture2D> blockTextures;
+
+	const char* GetItemDisplayName(int rawId);
 
 public:
     PlayerUI(Health* healthPtr, Inventory* inventoryPtr, int slots = 8);

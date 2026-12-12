@@ -8,7 +8,13 @@
 #include "raygui.h"
 
 PlayerUI::PlayerUI(Health* healthPtr, Inventory* inventoryPtr, int slots)
-    : playerHealthRef(healthPtr), playerInventoryRef(inventoryPtr), selectedSlot(0), hotbarSlots(slots) {
+    : playerHealthRef(healthPtr), 
+    playerInventoryRef(inventoryPtr), 
+    selectedSlot(0), 
+    lastSelectedSlot(-1),
+    hotbarSlots(slots),
+    labelTimer(0.0f)
+{
     inventorySlots.resize(slots);
     blockTextures.resize((int)BlockID::BLOCK_COUNT, Texture2D{ 0 });
 }
@@ -20,6 +26,22 @@ PlayerUI::~PlayerUI() {
             tex = Texture2D{ 0 };
         }
     }
+}
+
+const char* PlayerUI::GetItemDisplayName(int rawId) {
+    if (rawId <= 0) return "";
+    if (rawId == 20) return "Pickaxe";
+
+    if (rawId < (int)BlockID::BLOCK_COUNT) {
+		BlockID id = static_cast<BlockID>(rawId);
+		// Use BlockInfo to get the display name for the block/fall back to generic label if empty
+        const char* blockName = GetBlockInfo(id).name;
+        if (blockName != nullptr && blockName[0] != '\0') {
+            return blockName;
+        }
+        return "Block";
+	}
+	return "Item";
 }
 
 void PlayerUI::LoadBlockTextures() {
@@ -95,7 +117,7 @@ void PlayerUI::Update() {
 void PlayerUI::DrawUI() {
     if (!playerHealthRef) return;
 
-    // --- BIGGER RED HEALTH BAR UI ---
+    // --- HEALTH BAR UI ---
     float currentHp = (float)playerHealthRef->GetCurrentHealth();
     float maxHp = (float)playerHealthRef->GetMaxHealth();
     if (maxHp <= 0.0f) {
@@ -191,5 +213,35 @@ void PlayerUI::DrawUI() {
         if (i == selectedSlot) {
             DrawRectangleLinesEx(slotRect, 3, BLUE);
         }
+    }
+
+    // --- ITEM LABEL DISPLAY ---
+    int selectedRawId = 0;
+    int selectedCount = 0;
+
+    if (playerInventoryRef) {
+        selectedRawId = playerInventoryRef->ItemAtIndex(selectedSlot);
+        selectedCount = playerInventoryRef->QuantityAtIndex(selectedSlot);
+    }
+    else {
+        selectedRawId = static_cast<int>(inventorySlots[selectedSlot].blockId);
+        selectedCount = inventorySlots[selectedSlot].count;
+    }
+
+    if (selectedRawId > 0 && selectedCount > 0) {
+        const char* itemName = (selectedRawId == 20)
+            ? "Pickaxe"
+            : (selectedRawId < (int)BlockID::BLOCK_COUNT ? GetBlockInfo(static_cast<BlockID>(selectedRawId)).name : "Item");
+
+        if (itemName != nullptr && itemName[0] != '\0') {
+            int labelFontSize = 20;
+            int labelWidth = MeasureText(itemName, labelFontSize);
+            int labelX = (GetScreenWidth() - labelWidth) / 2;
+            int labelY = (int)(startY - 34.0f);
+
+            DrawRectangle(labelX - 10, labelY - 4, labelWidth + 20, labelFontSize + 8, Fade(BLACK, 0.65f));
+            DrawText(itemName, labelX, labelY, labelFontSize, WHITE);
+        }
+
     }
 }
