@@ -11,6 +11,8 @@
 #include "headers/Zombie.h"
 #include "headers/MiniBoss.h"
 #include "headers/Slime.h"
+#include "headers/ControlsScene.h"
+
 class GameScene : public Scene {
 public:
     GameScene();
@@ -43,6 +45,8 @@ private:
 
 	Inventory playerInventory;
 	Health playerHealth;
+    ControlsScene controlsPopup;
 
+	bool isPaused = false;
 	PlayerUI playerUI{ &playerHealth, &player.inv, 9 };
 };

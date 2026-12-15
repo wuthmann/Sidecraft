@@ -28,6 +28,8 @@ bool GameScene::Initialize() {
     SetExitKey(KEY_NULL);
 
     elapsed = 0.0f;
+	controlsPopup.Initialize();
+	controlsPopup.ClosePopup();
 
     world.GenerateWorld(GetRandomValue(0, 100)); //seed random for now
     
@@ -63,6 +65,11 @@ bool GameScene::Initialize() {
 }
 
 void GameScene::Update(float dt) {
+
+	if (controlsPopup.IsOpen()) {
+		controlsPopup.Update(dt);
+		return;
+	}
 
     elapsed += dt;
 
@@ -168,6 +175,10 @@ void GameScene::Draw() {
 
 	playerUI.DrawUI(); 
 
+	if (controlsPopup.IsOpen()) {
+		controlsPopup.DrawOverlay();
+	}
+
     EndDrawing();
 }
 
@@ -177,6 +188,22 @@ void GameScene::HandleInput(){
 	if (IsKeyPressed(KEY_ESCAPE)) {
 		SaveSystem::Save(world, player, playerHealth, mobs);
 		RequestSceneChange(SCENE_NUMBER::StartMenu);
+	}
+
+	// Open controls pop-up with TAB
+	if (IsKeyPressed(KEY_TAB)) {
+		if (controlsPopup.IsOpen()) {
+			controlsPopup.ClosePopup();
+		}
+		else {
+			controlsPopup.OpenPopup(true);
+		}
+		return;
+	}
+
+	if (controlsPopup.IsOpen()) {
+		controlsPopup.HandleInput();
+		return;
 	}
 
 	//quicksave with f5

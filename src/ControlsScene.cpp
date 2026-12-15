@@ -5,14 +5,24 @@ ControlsScene::ControlsScene() = default;
 ControlsScene::~ControlsScene() = default;
 
 bool ControlsScene::Initialize() {
-    // Disable raylib's built-in exit key (ESC) so it can be used to open the menu
+	// Disable raylib's built-in exit key (ESC) so it can be used to open the menu
     SetExitKey(KEY_NULL);
     background.LoadTextures();
+    isOpen = false;
+    openedFromGameplay = false;
     return true;
 }
 
-void ControlsScene::Update(float /*dt*/) {
+void ControlsScene::OpenPopup(bool fromGameplay) {
+    isOpen = true;
+    openedFromGameplay = fromGameplay;
 }
+
+void ControlsScene::ClosePopup() {
+    isOpen = false;
+}
+
+void ControlsScene::Update(float /*dt*/) {}
 
 void ControlsScene::Draw() {
     BeginDrawing();
@@ -22,25 +32,36 @@ void ControlsScene::Draw() {
     dummyCamera.Initialize(Vector2{ 0.0f, 0.0f });
     background.Render(dummyCamera);
 
-    // Subtle dark overlay so menu text stays easy to read over the background
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.35f));
+    openedFromGameplay = false;
+    DrawOverlay();
 
-    int screenW = GetScreenWidth();
-    int screenH = GetScreenHeight();
+    EndDrawing();
+}
 
-    const char* titleText = "Controls";
-    int titleSize = 72;
-    int titleX = (screenW - MeasureText(titleText, titleSize)) / 2;
-    int titleY = screenH / 2 - 300;
+void ControlsScene::DrawOverlay() {
+    const int screenW = GetScreenWidth();
+    const int screenH = GetScreenHeight();
+
+    DrawRectangle(0, 0, screenW, screenH, Fade(BLACK, openedFromGameplay ? 0.55f : 0.35f));
+
+    const int panelW = 660;
+    const int panelH = 490;
+    const int panelX = (screenW - panelW) / 2;
+    const int panelY = (screenH - panelH) / 2;
+
+    if (openedFromGameplay) {
+        DrawRectangle(panelX, panelY, panelW, panelH, Fade(DARKGRAY, 0.95f));
+        DrawRectangleLines(panelX, panelY, panelW, panelH, RAYWHITE);
+    }
+
+    const char* titleText = openedFromGameplay ? "Paused - Controls" : "Controls";
+    const int titleSize = openedFromGameplay ? 44 : 72;
+    const int titleX = (screenW - MeasureText(titleText, titleSize)) / 2;
+    const int titleY = openedFromGameplay ? (panelY + 24) : (screenH / 2 - 300);
 
     DrawText(titleText, titleX + 3, titleY + 3, titleSize, BLACK);
     DrawText(titleText, titleX, titleY, titleSize, RAYWHITE);
 
-	const int controlsX = screenW / 2 - 250;
-	const int controlsY = screenH / 2 - 125;
-    const int RowHeight = 32;
-    const int labelSize = 24;
-    //store text in array, put control and action in seperate colums to draw different colours
     const char* controlsText[][2] = {
         {"A / D", "Move"},
         {"SPACE", "Jump"},
@@ -52,21 +73,30 @@ void ControlsScene::Draw() {
         {"M", "Craft armour (requires 5 iron)"},
         {"R", "Show block highlights"},
         {"F5 / F9", "Save / Load game"},
-        {"ESC", "Return to main menu"}
+        {"TAB", openedFromGameplay ? "Resume game" : "Close controls"}
     };
-    //iterate through array and draw text, move down each time
-    for (int i = 0; i < 10; ++i) {
-        const int rowY = controlsY + i * RowHeight;
-        DrawText(controlsText[i][0], controlsX, rowY, labelSize, GOLD);
-        DrawText(controlsText[i][1], controlsX + 220, rowY, labelSize, RAYWHITE);
-    }
 
-    EndDrawing();
+    const int rowCount = sizeof(controlsText) / sizeof(controlsText[0]);
+    const int controlsX = openedFromGameplay ? (panelX + 40) : (screenW / 2 - 250);
+    const int controlsY = openedFromGameplay ? (panelY + 90) : (screenH / 2 - 125);
+    const int rowHeight = openedFromGameplay ? 31 : 32;
+    const int labelSize = openedFromGameplay ? 21 : 24;
+    const int actionOffsetX = openedFromGameplay ? 190 : 220;
+
+    for (int i = 0; i < rowCount; ++i) {
+        const int rowY = controlsY + i * rowHeight;
+        DrawText(controlsText[i][0], controlsX, rowY, labelSize, GOLD);
+        DrawText(controlsText[i][1], controlsX + actionOffsetX, rowY, labelSize, RAYWHITE);
+    }
 }
 
 void ControlsScene::HandleInput() {
-    if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_TAB)) {
-        RequestSceneChange(SCENE_NUMBER::StartMenu);
-        return;
+    if (IsKeyPressed(KEY_TAB) || IsKeyPressed(KEY_ESCAPE)) {
+        if (openedFromGameplay) {
+            ClosePopup();
+        }
+        else {
+            RequestSceneChange(SCENE_NUMBER::StartMenu);
+        }
     }
 }
