@@ -546,8 +546,10 @@ void GameScene::SpawnMob(MobID type)
 		//find surface y, go 15 deeper, and somewhere between that and our max world height
 
 		//needs air blocks to stand in and solid ground under
-		if (world.GetTile(x, y) == BlockID::Air && world.GetTile(x, y - 1) == BlockID::Air) {
-			//they keep getting stuck fat zombies
+		if (world.GetTile(x, y) == BlockID::Air && world.GetTile(x + 1, y) == BlockID::Air &&
+			world.GetTile(x, y - 1) == BlockID::Air && world.GetTile(x + 1, y - 1) == BlockID::Air &&
+			world.GetTile(x, y - 2) == BlockID::Air && world.GetTile(x + 1, y - 2) == BlockID::Air) {
+			//just check the whole damn zombie
 			Zombie zombie;
 			zombie.Initialize(MobID::Zombie, Vector2(x * TILE_SIZE, (y + 1) * TILE_SIZE - 1));
 			mobs.push_back(std::make_unique<Zombie>(zombie));

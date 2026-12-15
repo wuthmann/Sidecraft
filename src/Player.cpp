@@ -295,7 +295,7 @@ Rectangle Player::GetAttackRect() const
 	}
 	else {
 
-		attackRect.x = rect.x - attackRange;
+		attackRect.x = rect.x - range;
 
 	}
 
